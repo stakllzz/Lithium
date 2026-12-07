@@ -86,6 +86,6 @@ dotnet run --project src/Lithium.SkinServer -- --listen "http://*:8080/" --publi
 - Forge/NeoForge ставятся официальным установщиком (`--installClient`); надёжно проверялось для 1.13+ (старые установщики могут не поддерживать headless-режим).
 - Mojang не публикует Java для Linux arm64 — укажите системную Java вручную.
 - Demo-режим и выбор разрешения окна не реализованы. Скины Lithium работают только на офлайн-профилях.
-=======
+
 # Lithium
 The lightest Minecraft launcher on C# (Avalonia). Modrinth &amp; CurseForge support, 3D skins, .mrpack import/export. No Electron, no ads, no bloatware. ~118 MB RAM.
