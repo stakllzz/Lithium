@@ -89,4 +89,3 @@ dotnet run --project src/Lithium.SkinServer -- --listen "http://*:8080/" --publi
 =======
 # Lithium
 The lightest Minecraft launcher on C# (Avalonia). Modrinth &amp; CurseForge support, 3D skins, .mrpack import/export. No Electron, no ads, no bloatware. ~118 MB RAM.
->>>>>>> 41c93e0e4e86fecc5b8daada9795173e26ccd5f3
