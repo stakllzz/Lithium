@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Lithium Launcher
 
 Лаунчер Minecraft: Java Edition на C# / .NET 8 / Avalonia 11. Чёрно-белая тема (акцент по умолчанию белый, меняется в настройках), логотип — атом лития с кнопкой «Играть» вместо ядра (исходник и генератор иконки — `tools/make_icon.py`).
@@ -85,3 +86,7 @@ dotnet run --project src/Lithium.SkinServer -- --listen "http://*:8080/" --publi
 - Forge/NeoForge ставятся официальным установщиком (`--installClient`); надёжно проверялось для 1.13+ (старые установщики могут не поддерживать headless-режим).
 - Mojang не публикует Java для Linux arm64 — укажите системную Java вручную.
 - Demo-режим и выбор разрешения окна не реализованы. Скины Lithium работают только на офлайн-профилях.
+=======
+# Lithium
+The lightest Minecraft launcher on C# (Avalonia). Modrinth &amp; CurseForge support, 3D skins, .mrpack import/export. No Electron, no ads, no bloatware. ~118 MB RAM.
+>>>>>>> 41c93e0e4e86fecc5b8daada9795173e26ccd5f3
