@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LithiumSkinServer</AssemblyName>
+    <RootNamespace>Lithium.SkinServer</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Общий код со скинами: файлы не зависят от остального ядра лаунчера -->
+    <Compile Include="..\Lithium.Core\Skins\SkinModels.cs" Link="Skins\SkinModels.cs" />
+    <Compile Include="..\Lithium.Core\Skins\SkinImage.cs" Link="Skins\SkinImage.cs" />
+    <Compile Include="..\Lithium.Core\Skins\SkinServer.cs" Link="Skins\SkinServer.cs" />
+    <Compile Include="..\Lithium.Core\Skins\FileSkinDirectory.cs" Link="Skins\FileSkinDirectory.cs" />
+  </ItemGroup>
+</Project>
