@@ -9,7 +9,7 @@
 ## Возможности
 
 - Установка и запуск: Vanilla, Fabric, Quilt, Forge, NeoForge
-=======
+
 - Установка и запуск: Vanilla, Fabric, Forge, NeoForge
 
 - Все релизы, снапшоты, old_beta/old_alpha (официальный манифест Mojang)
