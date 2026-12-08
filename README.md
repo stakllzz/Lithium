@@ -110,6 +110,7 @@ dotnet run --project src/Lithium.SkinServer -- --listen "http://*:8080/" --publi
 - Demo-режим и выбор разрешения окна не реализованы. Скины Lithium работают только на офлайн-профилях.
 
 
+
 # Lithium
 The lightest Minecraft launcher on C# (Avalonia). Modrinth &amp; CurseForge support, 3D skins, .mrpack import/export. No Electron, no ads, no bloatware. ~118 MB RAM.
 
