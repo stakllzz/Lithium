@@ -1,10 +1,16 @@
 namespace Lithium.Core.Modloaders;
 
+<<<<<<< HEAD
 /// <summary>Fabric (meta.fabricmc.net), Quilt (meta.quiltmc.org), Forge (maven.minecraftforge.net), NeoForge (maven.neoforged.net).</summary>
 public class LoaderService
 {
     const string FabricMeta = "https://meta.fabricmc.net/v2";
     const string QuiltMeta = "https://meta.quiltmc.org/v3";   // тот же формат ответов, что у Fabric
+=======
+/// <summary>Fabric (meta.fabricmc.net), Forge (maven.minecraftforge.net), NeoForge (maven.neoforged.net).</summary>
+public class LoaderService
+{
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
     const string ForgeMeta = "https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml";
     const string NeoMeta = "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml";
 
@@ -13,11 +19,16 @@ public class LoaderService
         switch (t)
         {
             case LoaderType.Fabric:
+<<<<<<< HEAD
                 return await MetaVersions(FabricMeta, mc, ct);
             case LoaderType.Quilt:
                 // Список идёт от новых к старым, и первыми там бывают беta-сборки загрузчика. Стабильные выносим вперёд
                 // (сортировка устойчивая, порядок внутри групп сохраняется), чтобы по умолчанию ставилась стабильная.
                 return (await MetaVersions(QuiltMeta, mc, ct)).OrderBy(v => v.Contains('-') ? 1 : 0).ToList();
+=======
+                var arr = JsonNode.Parse(await Http.GetString($"https://meta.fabricmc.net/v2/versions/loader/{Uri.EscapeDataString(mc)}", ct))!.AsArray();
+                return arr.Select(x => x!["loader"]!["version"]!.GetValue<string>()).ToList();
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
             case LoaderType.Forge:
                 return (await MavenVersions(ForgeMeta, ct)).Where(x => x.StartsWith(mc + "-")).Reverse().ToList();
             case LoaderType.NeoForge:
@@ -27,12 +38,15 @@ public class LoaderService
         }
     }
 
+<<<<<<< HEAD
     static async Task<List<string>> MetaVersions(string meta, string mc, CancellationToken ct)
     {
         var arr = JsonNode.Parse(await Http.GetString($"{meta}/versions/loader/{Uri.EscapeDataString(mc)}", ct))!.AsArray();
         return arr.Select(x => x!["loader"]!["version"]!.GetValue<string>()).ToList();
     }
 
+=======
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
     static async Task<List<string>> MavenVersions(string url, CancellationToken ct) =>
         XDocument.Parse(await Http.GetString(url, ct)).Descendants("version").Select(x => x.Value).ToList();
 
@@ -55,18 +69,28 @@ public class LoaderService
         pr?.Report(new ProgressInfo($"Установка {i.Loader} {lv}…", -1));
         return i.Loader switch
         {
+<<<<<<< HEAD
             LoaderType.Fabric => await InstallFromMeta(FabricMeta, i.McVersion, lv, ct),
             LoaderType.Quilt => await InstallFromMeta(QuiltMeta, i.McVersion, lv, ct),
+=======
+            LoaderType.Fabric => await InstallFabric(i.McVersion, lv, ct),
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
             LoaderType.Forge => await RunInstaller($"https://maven.minecraftforge.net/net/minecraftforge/forge/{lv}/forge-{lv}-installer.jar", $"forge-{lv}", javaExe, ct),
             LoaderType.NeoForge => await RunInstaller($"https://maven.neoforged.net/releases/net/neoforged/neoforge/{lv}/neoforge-{lv}-installer.jar", $"neoforge-{lv}", javaExe, ct),
             _ => throw new InvalidOperationException("Vanilla не требует загрузчика.")
         };
     }
 
+<<<<<<< HEAD
     /// <summary>Fabric и Quilt отдают готовый профиль версии: сохраняем его, остальное (библиотеки) скачает установщик игры.</summary>
     static async Task<string> InstallFromMeta(string meta, string mc, string lv, CancellationToken ct)
     {
         var json = await Http.GetString($"{meta}/versions/loader/{Uri.EscapeDataString(mc)}/{Uri.EscapeDataString(lv)}/profile/json", ct);
+=======
+    static async Task<string> InstallFabric(string mc, string lv, CancellationToken ct)
+    {
+        var json = await Http.GetString($"https://meta.fabricmc.net/v2/versions/loader/{Uri.EscapeDataString(mc)}/{Uri.EscapeDataString(lv)}/profile/json", ct);
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
         var id = JsonNode.Parse(json)!["id"]!.GetValue<string>();
         var path = MinecraftInstaller.JsonPath(id);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);

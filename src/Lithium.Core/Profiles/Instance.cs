@@ -2,8 +2,12 @@ using System.ComponentModel;
 namespace Lithium.Core.Profiles;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
+<<<<<<< HEAD
 // В instances.json загрузчик хранится строкой, поэтому порядок значений ни на что не влияет; он же задаёт порядок в списках выбора
 public enum LoaderType { Vanilla, Fabric, Quilt, Forge, NeoForge }
+=======
+public enum LoaderType { Vanilla, Fabric, Forge, NeoForge }
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
 
 public class Instance : INotifyPropertyChanged
 {

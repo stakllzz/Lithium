@@ -65,6 +65,10 @@ public class LauncherContext
         Game = new GameService(Settings, Installer, Loaders, Java, Accounts, Instances, Skins);
         Mods = new ModService(Settings);
         Textures = new ModService(Settings, ContentKind.ResourcePack);
+<<<<<<< HEAD
         Modpacks = new ModpackService(Instances, () => Settings.CurseForgeKey);
+=======
+        Modpacks = new ModpackService(Instances);
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
     }
 }

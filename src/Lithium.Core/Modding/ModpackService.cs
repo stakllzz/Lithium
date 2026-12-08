@@ -2,6 +2,7 @@ namespace Lithium.Core.Modding;
 
 public record PackVersion(string VersionId, string VersionName, string FileName, string Url, string? Sha512, string? Sha1);
 public record PackExportResult(string Path, int Linked, int Bundled, int Overrides);
+<<<<<<< HEAD
 /// <summary>Итог импорта: инстанс, формат сборки и моды, которые не удалось скачать автоматически.</summary>
 public record PackImportResult(Instance Instance, string Format, List<string> Skipped);
 
@@ -12,6 +13,15 @@ public record PackImportResult(Instance Instance, string Format, List<string> Sk
 /// • Prism Launcher / MultiMC (.zip) — mmc-pack.json + instance.cfg и папка .minecraft/ со всеми файлами.
 /// </summary>
 public class ModpackService(InstanceStore store, Func<string>? curseKey = null, string curseApi = "https://api.curseforge.com/v1")
+=======
+
+/// <summary>
+/// Сборки Modrinth (.mrpack): импорт из файла, установка из каталога Modrinth и экспорт инстанса.
+/// Формат: zip с modrinth.index.json (список файлов по ссылкам + версии игры и загрузчика)
+/// и папками overrides/ и client-overrides/, содержимое которых копируется в папку игры.
+/// </summary>
+public class ModpackService(InstanceStore store)
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
 {
     const string Api = "https://api.modrinth.com/v2";
     const long MaxOverridesBytes = 4L * 1024 * 1024 * 1024;
@@ -66,11 +76,16 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
         var dest = Path.Combine(AppPaths.Cache, "modpacks", Path.GetFileName(v.FileName));
         pr?.Report(new ProgressInfo($"Загрузка {v.FileName}…", -1));
         await Http.Download(v.Url, dest, v.Sha512 ?? v.Sha1, 0, v.Sha512 != null ? "SHA512" : "SHA1", ct);
+<<<<<<< HEAD
         return (await Import(dest, pr, ct)).Instance;
+=======
+        return await Import(dest, pr, ct);
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
     }
 
     // ------------------------------------------------------------------ импорт
 
+<<<<<<< HEAD
     /// <summary>Импортирует сборку из файла. Формат (Modrinth, CurseForge, Prism/MultiMC) определяется по содержимому.</summary>
     public async Task<PackImportResult> Import(string path, IProgress<ProgressInfo>? pr, CancellationToken ct)
     {
@@ -94,6 +109,12 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
 
     async Task<PackImportResult> ImportModrinth(ZipArchive zip, string path, IProgress<ProgressInfo>? pr, CancellationToken ct)
     {
+=======
+    public async Task<Instance> Import(string mrpackPath, IProgress<ProgressInfo>? pr, CancellationToken ct)
+    {
+        pr?.Report(new ProgressInfo("Чтение сборки…", -1));
+        using var zip = ZipFile.OpenRead(mrpackPath);
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
         var root = ReadIndex(zip);
 
         var deps = root["dependencies"] as JsonObject ?? throw new InvalidDataException("В сборке не указаны зависимости (версия Minecraft и загрузчик).");
@@ -108,14 +129,22 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
             McVersion = mc, Loader = loader, LoaderVersion = loaderVersion
         };
         store.Add(inst);
+<<<<<<< HEAD
         Log.Info($"Импорт сборки Modrinth «{inst.Name}» ({inst.Summary}) из {path}");
+=======
+        Log.Info($"Импорт сборки «{inst.Name}» ({inst.Summary}) из {mrpackPath}");
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
 
         try
         {
             var files = ReadFiles(root, inst.GameDir);
             await DownloadFiles(files, pr, ct);
             pr?.Report(new ProgressInfo("Копирование настроек сборки…", -1));
+<<<<<<< HEAD
             ExtractOverrides(zip, inst.GameDir, ct, new[] { "overrides/", "client-overrides/" });
+=======
+            ExtractOverrides(zip, inst.GameDir, ct);
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
             pr?.Report(new ProgressInfo("Привязка модов к Modrinth…", -1));
             await RegisterMods(inst, files, ct);
         }
@@ -125,7 +154,11 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
             try { store.Remove(inst, true); } catch (Exception e) { Log.Warn("Очистка после неудачного импорта: " + e.Message); }
             throw;
         }
+<<<<<<< HEAD
         return new PackImportResult(inst, "Modrinth", new List<string>());
+=======
+        return inst;
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
     }
 
     static JsonObject ReadIndex(ZipArchive zip)
@@ -148,10 +181,18 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
         string? Get(string key) => deps[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
         if (Get("fabric-loader") is { Length: > 0 } fabric) return (LoaderType.Fabric, fabric);
+<<<<<<< HEAD
         if (Get("quilt-loader") is { Length: > 0 } quilt) return (LoaderType.Quilt, quilt);
         // В списке версий Forge идентификатор имеет вид «1.20.1-47.1.0»
         if (Get("forge") is { Length: > 0 } forge) return (LoaderType.Forge, forge.StartsWith(mc + "-") ? forge : $"{mc}-{forge}");
         if (Get("neoforge") is { Length: > 0 } neo) return (LoaderType.NeoForge, neo);
+=======
+        // В списке версий Forge идентификатор имеет вид «1.20.1-47.1.0»
+        if (Get("forge") is { Length: > 0 } forge) return (LoaderType.Forge, forge.StartsWith(mc + "-") ? forge : $"{mc}-{forge}");
+        if (Get("neoforge") is { Length: > 0 } neo) return (LoaderType.NeoForge, neo);
+        if (deps.ContainsKey("quilt-loader"))
+            throw new NotSupportedException("Эта сборка требует Quilt, а лаунчер пока поддерживает только Fabric, Forge и NeoForge.");
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
         return (LoaderType.Vanilla, "");
     }
 
@@ -204,6 +245,7 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
         });
     }
 
+<<<<<<< HEAD
     /// <summary>
     /// Копирует файлы архива из папок с указанными префиксами в папку игры (для .mrpack: overrides/, затем client-overrides/ поверх;
     /// server-overrides/ пропускается). skipTop — папки верхнего уровня, которые переносить не нужно (логи и т. п.).
@@ -213,16 +255,30 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
         var baseFull = Path.GetFullPath(gameDir);
         long total = 0;
         foreach (var prefix in prefixes)
+=======
+    /// <summary>overrides/ — для всех, client-overrides/ — поверх них; server-overrides/ пропускается.</summary>
+    static void ExtractOverrides(ZipArchive zip, string gameDir, CancellationToken ct)
+    {
+        var baseFull = Path.GetFullPath(gameDir);
+        long total = 0;
+        foreach (var prefix in new[] { "overrides/", "client-overrides/" })
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
         {
             foreach (var e in zip.Entries)
             {
                 ct.ThrowIfCancellationRequested();
                 var name = e.FullName.Replace('\\', '/');
+<<<<<<< HEAD
                 if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || e.Name.Length == 0) continue;
 
                 var rel = name[prefix.Length..];
                 if (skipTop != null && skipTop.Contains(rel.Split('/')[0])) continue;
                 var dest = SafePath(baseFull, rel);
+=======
+                if (!name.StartsWith(prefix, StringComparison.Ordinal) || e.Name.Length == 0) continue;
+
+                var dest = SafePath(baseFull, name[prefix.Length..]);
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
                 total += e.Length;
                 if (total > MaxOverridesBytes) throw new InvalidDataException("Слишком большой объём файлов в сборке (больше 4 ГБ).");
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
@@ -296,6 +352,7 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
         }
     }
 
+<<<<<<< HEAD
     // ------------------------------------------------------------------ zip-сборки: CurseForge и Prism / MultiMC
 
     enum PackFormat { Unknown, Modrinth, CurseForge, Prism }
@@ -584,6 +641,8 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
         return (LoaderType.Vanilla, "");
     }
 
+=======
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
     // ------------------------------------------------------------------ экспорт
 
     public async Task<PackExportResult> Export(Instance inst, string dest, IProgress<ProgressInfo>? pr, CancellationToken ct)
@@ -605,9 +664,12 @@ public class ModpackService(InstanceStore store, Func<string>? curseKey = null, 
             case LoaderType.Fabric:
                 deps["fabric-loader"] = RequireLoaderVersion(inst);
                 break;
+<<<<<<< HEAD
             case LoaderType.Quilt:
                 deps["quilt-loader"] = RequireLoaderVersion(inst);
                 break;
+=======
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
             case LoaderType.Forge:
                 var fv = RequireLoaderVersion(inst);
                 deps["forge"] = fv.StartsWith(inst.McVersion + "-") ? fv[(inst.McVersion.Length + 1)..] : fv;

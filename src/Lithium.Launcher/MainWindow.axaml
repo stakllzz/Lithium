@@ -356,8 +356,12 @@
           <Grid Grid.Row="2" Margin="0,14,0,0" RowDefinitions="Auto,Auto,*" Classes="tabpage"
                 IsVisible="{Binding ContentTab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Packs}">
           <StackPanel Orientation="Horizontal" Spacing="10">
+<<<<<<< HEAD
             <Button Classes="primary" Padding="18,10" Content="Импорт из файла…" Command="{Binding ImportPackFileCommand}" IsEnabled="{Binding !IsBusy}"
                           ToolTip.Tip="Сборки .mrpack (Modrinth) и .zip (CurseForge, Prism Launcher, MultiMC)"/>
+=======
+            <Button Classes="primary" Padding="18,10" Content="Импорт из файла…" Command="{Binding ImportPackFileCommand}" IsEnabled="{Binding !IsBusy}"/>
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
             <Button Padding="18,10" Content="Экспорт инстанса…" Command="{Binding ExportPackCommand}" IsEnabled="{Binding !IsBusy}"
                     ToolTip.Tip="Сохраняет выбранный инстанс в файл .mrpack"/>
           </StackPanel>
