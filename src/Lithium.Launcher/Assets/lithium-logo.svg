@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Lithium Launcher">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7e7e7"/></linearGradient>
+  </defs>
+  <rect x="17.9" y="17.9" width="476.2" height="476.2" rx="115.2" fill="url(#tile)" stroke="#c8c8c8" stroke-width="3"/>
+  <g fill="none" stroke="#0a0a0a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 411.45 183.51 A 171.52 171.52 0 1 1 328.49 100.55" stroke-width="16.38"/>
+    <circle cx="256.0" cy="256.0" r="97.28" stroke-width="9.22" stroke-opacity=".45"/>
+    <path d="M 226.61 204.80 L 226.61 307.20 L 313.65 256.00 Z" fill="#0a0a0a" stroke-width="24.58" transform="translate(256.0 256.0) scale(0.86) translate(-256.0 -256.0)"/>
+  </g>
+  <g fill="#0a0a0a">
+    <circle cx="377.28" cy="134.72" r="31.74"/>
+    <circle cx="164.59" cy="289.27" r="13.82"/>
+    <circle cx="347.41" cy="222.73" r="13.82"/>
+  </g>
+</svg>

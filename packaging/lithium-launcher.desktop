@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Lithium Launcher
+GenericName=Minecraft Launcher
+Comment=Minecraft: Java Edition launcher
+Comment[ru]=Лаунчер Minecraft: Java Edition
+Exec=LithiumLauncher
+Icon=lithium-launcher
+Terminal=false
+Categories=Game;
+Keywords=Minecraft;Launcher;Mods;Games;
+StartupWMClass=LithiumLauncher
