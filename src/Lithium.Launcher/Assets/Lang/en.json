@@ -103,6 +103,10 @@
  "Выберите инстанс": "Choose an instance",
  "Выберите инстанс для экспорта": "Choose an instance to export",
  "Выберите инстанс с Fabric, Forge или NeoForge либо смените загрузчик в настройках инстанса.": "Choose an instance with Fabric, Forge or NeoForge, or change the loader in the instance settings.",
+<<<<<<< HEAD
+=======
+ "Выберите сборку Modrinth (.mrpack)": "Choose a Modrinth pack (.mrpack)",
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
  "Выбирает, во что поиграть": "Chooses what to play",
  "Выбранный скин": "Selected skin",
  "Выключен": "Off",
@@ -112,6 +116,10 @@
  "Готов": "Ready",
  "Готов к запуску": "Ready to play",
  "Готово": "Done",
+<<<<<<< HEAD
+=======
+ "Готовые сборки Modrinth (.mrpack): моды, настройки и нужный загрузчик ставятся сами": "Ready-made Modrinth packs (.mrpack): mods, settings and the right loader are installed automatically",
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
  "Данные: {0}": "Data: {0}",
  "Детская учётная запись: добавьте её в семейную группу и разрешите онлайн-игру.": "Child account: add it to a family group and allow online play.",
  "Для Minecraft {0} нет версий {1}": "No {1} versions for Minecraft {0}",
@@ -472,6 +480,10 @@
  "Экспорт инстанса в сборку .mrpack": "Export an instance as a .mrpack pack",
  "Экспорт инстанса…": "Exporting the instance…",
  "Эта версия формата сборки пока не поддерживается.": "This version of the pack format isn’t supported yet.",
+<<<<<<< HEAD
+=======
+ "Эта сборка требует Quilt, а лаунчер пока поддерживает только Fabric, Forge и NeoForge.": "This pack requires Quilt, and the launcher only supports Fabric, Forge and NeoForge for now.",
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
  "Это не PNG-изображение.": "This isn’t a PNG image.",
  "Это не сборка Modrinth: в архиве нет файла modrinth.index.json.": "This isn’t a Modrinth pack: the archive has no modrinth.index.json file.",
  "Это нечестное преимущество — на большинстве серверов такой пакет считается читом и ведёт к бану. ": "This is an unfair advantage — on most servers such a pack counts as cheating and leads to a ban. ",
@@ -541,6 +553,10 @@
  "Рутений": "Ruthenium",
  "Родий": "Rhodium",
  "Палладий": "Palladium",
+<<<<<<< HEAD
+=======
+ "Серебро": "Silver",
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
  "Кадмий": "Cadmium",
  "Индий": "Indium",
  "Олово": "Tin",
@@ -696,6 +712,7 @@
  "Файл {0} повреждён.": "The {0} file is corrupted.",
  "В mmc-pack.json нет списка компонентов.": "mmc-pack.json has no component list.",
  "В сборке нет папки .minecraft (или minecraft) с файлами игры.": "The pack has no .minecraft (or minecraft) folder with game files.",
+<<<<<<< HEAD
  "Сборка «{0}» установлена, но файлов для ручной загрузки: {1}. Список — в lithium-manual-downloads.txt в папке игры": "Pack “{0}” installed, but files to download manually: {1}. The list is in lithium-manual-downloads.txt in the game folder",
  "Начало": "Getting started",
  "Игра": "Playing",
@@ -784,4 +801,8 @@
  "Густота": "Density",
  "Выключить снег": "Turn snow off",
  "Включить снег": "Turn snow on"
+=======
+ "Сборка «{0}» установлена, но файлов для ручной загрузки: {1}. Список — в lithium-manual-downloads.txt в папке игры": "Pack “{0}” installed, but files to download manually: {1}. The list is in lithium-manual-downloads.txt in the game folder"
+ "Шрифт интерфейса: {0}": "Interface font: {0}"
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
 }

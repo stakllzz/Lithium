@@ -17,7 +17,15 @@ public partial class MainViewModel
     public bool ContentNeedsInstance => ContentTab != "Packs";
 
     public string ContentSubtitle => ContentTab == "Packs"
+<<<<<<< HEAD
         ? "Готовые сборки: каталог Modrinth и импорт файлов .mrpack и .zip (CurseForge, Prism / MultiMC)"
+=======
+<<<<<<< HEAD
+        ? "Готовые сборки: каталог Modrinth и импорт файлов .mrpack и .zip (CurseForge, Prism / MultiMC)"
+=======
+        ? "Готовые сборки Modrinth (.mrpack): моды, настройки и нужный загрузчик ставятся сами"
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         : SelectedInstance?.Summary ?? "Выберите инстанс";
 
     /// <summary>Открыта ли сейчас вкладка «Контент» на указанном разделе.</summary>

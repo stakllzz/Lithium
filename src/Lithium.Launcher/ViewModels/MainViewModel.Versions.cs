@@ -57,7 +57,10 @@ public partial class MainViewModel
             await Ctx.Installer.EnsureVanillaJson(v.Id, _cts.Token);
             var rv = MinecraftInstaller.Resolve(v.Id);
             await Ctx.Installer.Install(rv, pr, _cts.Token);
+<<<<<<< HEAD
             AchAdd("versionsInstalled");
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             Status = $"Minecraft {v.Id} установлен";
         }, "Ошибка установки");
     }
@@ -70,7 +73,10 @@ public partial class MainViewModel
         Ctx.Instances.Add(i);
         Instances.Add(i);
         SelectedInstance = i;
+<<<<<<< HEAD
         AchSync();
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         Status = $"Создан инстанс «{i.Name}»";
         Page = "Play";
     }

@@ -39,7 +39,10 @@ public partial class MainViewModel
         else if (value == "Servers") AutoRefreshServers();
         else if (value == "Stats") RefreshStats();
         else if (value == "Skins") Skins.RefreshWorn();
+<<<<<<< HEAD
         else if (value == "Achievements") RefreshAchievements();
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
     }
     partial void OnInstalledFilterChanged(string value) => ApplyInstalledFilter();
     partial void OnModSourceChanged(string value) { if (OnTab("Mods") && ModsUsable) _ = SearchMods(); }
@@ -116,7 +119,10 @@ public partial class MainViewModel
             try
             {
                 await Ctx.Mods.Install(i, c.Entry, MakeProgress(), _cts.Token);
+<<<<<<< HEAD
                 AchAdd("modsInstalled");
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
                 RefreshInstalledMods();
                 Status = $"Мод «{c.Title}» установлен";
             }
@@ -189,7 +195,10 @@ public partial class MainViewModel
         await RunBusy(async () =>
         {
             await Ctx.Mods.Update(i, vm.Mod, MakeProgress(), _cts.Token);
+<<<<<<< HEAD
             AchAdd("modsUpdated");
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             RefreshInstalledMods();
             Status = $"«{vm.Title}» обновлён";
         }, "Ошибка обновления");

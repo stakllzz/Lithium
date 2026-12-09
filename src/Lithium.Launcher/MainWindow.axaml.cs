@@ -11,7 +11,11 @@ namespace Lithium.Launcher;
 public partial class MainWindow : Window
 {
     // Порядок совпадает с порядком кнопок в боковой панели
+<<<<<<< HEAD
     static readonly string[] NavPages = { "Play", "Servers", "Versions", "Instances", "Content", "Accounts", "Skins", "Stats", "Achievements", "Settings" };
+=======
+    static readonly string[] NavPages = { "Play", "Servers", "Versions", "Instances", "Content", "Accounts", "Skins", "Stats", "Settings" };
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
     const double NavStep = 38; // высота кнопки (36) + интервал (2)
 
     public MainWindow()
@@ -39,7 +43,10 @@ public partial class MainWindow : Window
             onFound: () =>
             {
                 settings.LithiumFound = true;
+<<<<<<< HEAD
                 vm.AchMark("periodic");
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
                 try { settings.Save(); } catch (Exception ex) { Log.Warn("Не удалось сохранить настройки: " + ex.Message); }
             },
             applyAccent: hex => vm.ApplyAccentCommand.Execute(hex)).Show(this);

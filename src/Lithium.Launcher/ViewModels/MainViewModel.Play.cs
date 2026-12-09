@@ -90,9 +90,12 @@ public partial class MainViewModel
             inst.LaunchCount++;
             Ctx.Instances.Save();
             inst.Touch();
+<<<<<<< HEAD
             AchSync();   // запуски
             if (DateTime.Now.Hour < 5) AchMark("nightLaunch");
             if (serverAddress != null) AchMark("serverLaunch");
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
 
             StartSessionTimer();
             ApplyLaunchBehavior();
@@ -118,8 +121,11 @@ public partial class MainViewModel
             try { Ctx.Instances.Save(); } catch (Exception e) { Log.Warn("Не удалось сохранить время игры: " + e.Message); }
             inst.Touch();
             RefreshStats();
+<<<<<<< HEAD
             AchSync();   // время в игре
             AchMax("longestSession", seconds);
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
 
             _sessionServer = "";
             Log.Info($"Игра завершилась, код {code}, время сессии {seconds} с");
@@ -142,8 +148,11 @@ public partial class MainViewModel
                 if (!report.IsUnknown || report.Evidence || seconds < 90) crash = report;
             }
 
+<<<<<<< HEAD
             if (crash != null) AchAdd("crashes");
 
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             Status = crash != null ? $"Игра упала: {crash.Title}"
                 : _stopRequested ? "Игра остановлена"
                 : code == 0 ? "Игра закрыта"

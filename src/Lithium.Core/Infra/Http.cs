@@ -48,9 +48,20 @@ public static class Http
         CancellationToken ct = default, params (string, string)[] headers) =>
         Send(HttpMethod.Post, url, content, ct, headers);
 
+<<<<<<< HEAD
     public static Task<(HttpStatusCode Status, string Body)> PostJson(string url, string json, CancellationToken ct = default,
         params (string, string)[] headers) =>
         Post(url, new StringContent(json, Encoding.UTF8, "application/json"), ct, headers.Append(("Accept", "application/json")).ToArray());
+=======
+<<<<<<< HEAD
+    public static Task<(HttpStatusCode Status, string Body)> PostJson(string url, string json, CancellationToken ct = default,
+        params (string, string)[] headers) =>
+        Post(url, new StringContent(json, Encoding.UTF8, "application/json"), ct, headers.Append(("Accept", "application/json")).ToArray());
+=======
+    public static Task<(HttpStatusCode Status, string Body)> PostJson(string url, string json, CancellationToken ct = default) =>
+        Post(url, new StringContent(json, Encoding.UTF8, "application/json"), ct, ("Accept", "application/json"));
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
 
     /// <summary>Скачивает файл с повторами и проверкой хеша. Существующий корректный файл пропускается.</summary>
     public static async Task Download(string url, string dest, string? hash = null, long size = 0,

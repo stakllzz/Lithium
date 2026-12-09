@@ -2,8 +2,11 @@ using Lithium.Core;
 using Lithium.Core.Infra;
 using Lithium.Core.Modding;
 using Lithium.Core.Profiles;
+<<<<<<< HEAD
 using Lithium.Core.Achievements;
 using Lithium.Core.Effects;
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
 using System.IO.Compression;
 using System.Net;
 using System.Text;
@@ -238,6 +241,7 @@ Title("Enum и хранение");
     Check(back.Loader == LoaderType.Quilt, "Quilt читается обратно");
 }
 
+<<<<<<< HEAD
 // ---------- достижения ----------
 Title("Достижения: список");
 {
@@ -383,6 +387,8 @@ Title("Снег: смена размера окна и густоты");
     Check(Math.Abs(kept[0].X - x0) < 1e-6, "при росте густоты прежние снежинки остаются на местах");
 }
 
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
 listener.Stop();
 Console.WriteLine($"\nИтог: {pass} успешно, {fail} с ошибкой");
 try { Directory.Delete(data, true); } catch { }

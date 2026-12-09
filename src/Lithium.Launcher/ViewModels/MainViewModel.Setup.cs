@@ -139,7 +139,10 @@ public partial class MainViewModel
     void FinishSetup()
     {
         SaveSettings();   // память, автозагрузка Java, анимации
+<<<<<<< HEAD
         AchMark("setupDone");
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         Ctx.Settings.SetupDone = true;
         try { Ctx.Settings.Save(); } catch (Exception e) { Log.Warn("Не удалось сохранить настройки: " + e.Message); }
         ShowSetup = false;

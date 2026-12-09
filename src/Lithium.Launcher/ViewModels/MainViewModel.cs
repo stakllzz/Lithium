@@ -35,10 +35,15 @@ public partial class MainViewModel : ObservableObject
 
         InitAccent();
         InitFonts();
+<<<<<<< HEAD
         InitSnow();
         RefreshHeroSkin();
         InitSetup();
         InitAchievements();
+=======
+        RefreshHeroSkin();
+        InitSetup();
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         LoadServers();
         RefreshStats();
         _ = UpdateDiscord();

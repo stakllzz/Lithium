@@ -35,7 +35,10 @@ public partial class MainViewModel
         Ctx.Settings.AccentColor = normalized;
         try { Ctx.Settings.Save(); } catch (Exception e) { Log.Warn("Цвет акцента не сохранён: " + e.Message); }
         SyncAccent(normalized);
+<<<<<<< HEAD
         AchMark("accentChanged");
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         Status = $"Цвет акцента: {normalized}";
     }
 }

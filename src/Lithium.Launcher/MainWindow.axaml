@@ -20,6 +20,7 @@
           </StackPanel>
         </StackPanel>
 
+<<<<<<< HEAD
         <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="8,6,0,0">
           <TextBlock Text="{Binding VersionText}" FontSize="11" Foreground="{StaticResource TextFaintBrush}" VerticalAlignment="Center"/>
           <!-- Быстрый переключатель снега: голубая снежинка — идёт снег, серая — выключен -->
@@ -30,6 +31,9 @@
             </Grid>
           </Button>
         </Grid>
+=======
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding VersionText}" FontSize="11" Foreground="{StaticResource TextFaintBrush}" Margin="8,6,0,0"/>
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         <Button DockPanel.Dock="Bottom" Classes="nav" Command="{Binding OpenLogsCommand}" Content="Папка журналов" FontSize="12" Padding="14,8"/>
         <Button DockPanel.Dock="Bottom" Classes="nav" Command="{Binding OpenDataFolderCommand}" Content="Папка данных" FontSize="12" Padding="14,8"/>
         <Border DockPanel.Dock="Bottom" Classes="card" Padding="10" Margin="0,0,0,10">
@@ -52,7 +56,10 @@
           <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Accounts}" Command="{Binding GoCommand}" CommandParameter="Accounts"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconUser}"/><TextBlock Text="Аккаунты" VerticalAlignment="Center"/></StackPanel></Button>
           <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Skins}" Command="{Binding GoCommand}" CommandParameter="Skins"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconSkin}"/><TextBlock Text="Скины" VerticalAlignment="Center"/></StackPanel></Button>
           <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Stats}" Command="{Binding GoCommand}" CommandParameter="Stats"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconStats}"/><TextBlock Text="Статистика" VerticalAlignment="Center"/></StackPanel></Button>
+<<<<<<< HEAD
           <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Achievements}" Command="{Binding GoCommand}" CommandParameter="Achievements"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconTrophy}"/><TextBlock Text="Достижения" VerticalAlignment="Center"/></StackPanel></Button>
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
           <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Settings}" Command="{Binding GoCommand}" CommandParameter="Settings"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconSettings}"/><TextBlock Text="Настройки" VerticalAlignment="Center"/></StackPanel></Button>
         </StackPanel>
           <!-- шаг = высота кнопки 36 + интервал 2; положение задаёт MainWindow.axaml.cs -->
@@ -366,8 +373,17 @@
           <Grid Grid.Row="2" Margin="0,14,0,0" RowDefinitions="Auto,Auto,*" Classes="tabpage"
                 IsVisible="{Binding ContentTab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Packs}">
           <StackPanel Orientation="Horizontal" Spacing="10">
+<<<<<<< HEAD
             <Button Classes="primary" Padding="18,10" Content="Импорт из файла…" Command="{Binding ImportPackFileCommand}" IsEnabled="{Binding !IsBusy}"
                           ToolTip.Tip="Сборки .mrpack (Modrinth) и .zip (CurseForge, Prism Launcher, MultiMC)"/>
+=======
+<<<<<<< HEAD
+            <Button Classes="primary" Padding="18,10" Content="Импорт из файла…" Command="{Binding ImportPackFileCommand}" IsEnabled="{Binding !IsBusy}"
+                          ToolTip.Tip="Сборки .mrpack (Modrinth) и .zip (CurseForge, Prism Launcher, MultiMC)"/>
+=======
+            <Button Classes="primary" Padding="18,10" Content="Импорт из файла…" Command="{Binding ImportPackFileCommand}" IsEnabled="{Binding !IsBusy}"/>
+>>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             <Button Padding="18,10" Content="Экспорт инстанса…" Command="{Binding ExportPackCommand}" IsEnabled="{Binding !IsBusy}"
                     ToolTip.Tip="Сохраняет выбранный инстанс в файл .mrpack"/>
           </StackPanel>
@@ -814,6 +830,7 @@
         </Border>
       </Grid>
 
+<<<<<<< HEAD
       <!-- ============ ДОСТИЖЕНИЯ ============ -->
       <Grid Margin="40,36,40,24" RowDefinitions="Auto,*" Classes="page"
             IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Achievements}">
@@ -865,6 +882,8 @@
         </ScrollViewer>
       </Grid>
 
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
       <!-- ============ НАСТРОЙКИ ============ -->
         <ScrollViewer Margin="40,36,40,0" Classes="page" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Settings}">
           <StackPanel Spacing="2" MaxWidth="780" HorizontalAlignment="Left" Margin="0,0,16,0">
@@ -951,6 +970,7 @@
             </Border>
             <Border Classes="card" Margin="0,0,0,14">
               <StackPanel>
+<<<<<<< HEAD
                 <TextBlock Classes="h2" Text="Снег"/>
                 <TextBlock Classes="muted" Margin="0,2,0,8" TextWrapping="Wrap" Text="Лёгкий снег поверх интерфейса: мелкий и полупрозрачный, текст под ним читается. Включается и выключается и значком снежинки внизу слева."/>
                 <CheckBox Content="Падающий снег" IsChecked="{Binding SnowOn}"/>
@@ -960,6 +980,8 @@
             </Border>
             <Border Classes="card" Margin="0,0,0,14">
               <StackPanel>
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
                 <TextBlock Classes="h2" Text="Язык / Language"/>
                 <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding SLanguage}">
                   <ComboBoxItem Content="Русский"/>
@@ -1073,6 +1095,7 @@
 
     <!-- Мастер первого запуска: поверх всего окна, пока не пройден -->
     <app:SetupView Grid.ColumnSpan="2"/>
+<<<<<<< HEAD
 
     <!-- Снег: не принимает мышь, мелкий и полупрозрачный, чтобы не мешать чтению; под уведомлениями -->
     <ctl:SnowCanvas Grid.ColumnSpan="2" IsHitTestVisible="False" IsSnowing="{Binding SnowOn}" Density="{Binding SnowDensity}"/>
@@ -1093,5 +1116,7 @@
         </StackPanel>
       </Grid>
     </Border>
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
   </Grid>
 </Window>

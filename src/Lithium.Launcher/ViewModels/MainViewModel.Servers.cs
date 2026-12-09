@@ -37,7 +37,10 @@ public partial class MainViewModel
         var card = MakeServerCard(entry);
         ServerCards.Add(card);
         ServersEmpty = false;
+<<<<<<< HEAD
         AchMax("serversAdded", Ctx.Servers.Items.Count);
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         NewServerName = "";
         NewServerAddress = "";
         Status = $"Сервер «{entry.Name}» добавлен";

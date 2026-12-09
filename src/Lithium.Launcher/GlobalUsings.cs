@@ -1,5 +1,8 @@
 global using Lithium.Core;
+<<<<<<< HEAD
 global using Lithium.Core.Achievements;
+=======
+>>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
 global using Lithium.Core.Auth;
 global using Lithium.Core.Infra;
 global using Lithium.Core.Minecraft;
