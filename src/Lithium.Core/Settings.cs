@@ -12,13 +12,16 @@ public class Settings
     public string? LastInstanceId { get; set; }
     public bool Animations { get; set; } = true;
     public string AccentColor { get; set; } = "#FFFFFF";
-<<<<<<< HEAD
     public string UiFont { get; set; } = "Inter";
+    public bool CheckUpdates { get; set; } = true;     // проверять обновления лаунчера при запуске
+    public string SkippedUpdate { get; set; } = "";    // тег релиза, о котором напоминать не нужно
+    public DateTime? LastUpdateCheck { get; set; }
+    public bool AutoBackupWorlds { get; set; }         // копия миров перед каждым запуском игры
+    public int AutoBackupKeep { get; set; } = 5;       // сколько автокопий хранить
     public bool Snow { get; set; } = true;            // падающий снег поверх интерфейса
-    public int SnowDensity { get; set; } = 40;        // густота снега, 0…100      // ключ шрифта интерфейса (FontTheme.All)
-=======
-    public string UiFont { get; set; } = "Inter";      // ключ шрифта интерфейса (FontTheme.All)
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
+    public int SnowDensity { get; set; } = 40;        // густота снега, 0…100
+    public bool BgPattern { get; set; } = true;       // чёрно-белый растровый фон
+    public bool BgShimmer { get; set; } = true;       // переливание фона
     public string SkinServerUrl { get; set; } = "";   // общий сервер скинов (необязательно)
     public string Language { get; set; } = "";        // "ru" / "en"; пусто — по языку системы
     public bool SetupDone { get; set; }               // мастер первого запуска пройден или пропущен
@@ -62,10 +65,10 @@ public class LauncherContext
     public ModService Mods { get; }
     public ModService Textures { get; }
     public ModpackService Modpacks { get; }
-<<<<<<< HEAD
     public AchievementService Achievements { get; }
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
+    public BackupService Backups { get; }
+    public ConfigService Configs { get; }
+    public UpdateService Updates { get; }
 
     public LauncherContext()
     {
@@ -75,15 +78,10 @@ public class LauncherContext
         Game = new GameService(Settings, Installer, Loaders, Java, Accounts, Instances, Skins);
         Mods = new ModService(Settings);
         Textures = new ModService(Settings, ContentKind.ResourcePack);
-<<<<<<< HEAD
         Modpacks = new ModpackService(Instances, () => Settings.CurseForgeKey);
         Achievements = new AchievementService();
-=======
-<<<<<<< HEAD
-        Modpacks = new ModpackService(Instances, () => Settings.CurseForgeKey);
-=======
-        Modpacks = new ModpackService(Instances);
->>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
+        Backups = new BackupService();
+        Configs = new ConfigService();
+        Updates = new UpdateService();
     }
 }

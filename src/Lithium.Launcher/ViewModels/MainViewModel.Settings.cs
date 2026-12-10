@@ -11,7 +11,7 @@ public partial class MainViewModel
     [ObservableProperty] private string sClientId = "";
     [ObservableProperty] private string sCurseKey = "";
     [ObservableProperty] private bool sAutoJava = true;
-    [ObservableProperty] private bool sAnimations = true;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(BgAnimated))] private bool sAnimations = true;
     [ObservableProperty] private int sOnLaunch;
     [ObservableProperty] private int sOnExit = 1;
     [ObservableProperty] private int sLanguage;   // 0 — русский, 1 — English

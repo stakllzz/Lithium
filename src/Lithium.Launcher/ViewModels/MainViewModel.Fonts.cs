@@ -27,10 +27,7 @@ public partial class MainViewModel
         Ctx.Settings.UiFont = choice.Key;
         try { Ctx.Settings.Save(); } catch (Exception e) { Log.Warn("Шрифт не сохранён: " + e.Message); }
         SyncFonts(choice.Key);
-<<<<<<< HEAD
         AchMark("fontChanged");
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         Status = $"Шрифт интерфейса: {choice.Name}";
     }
 }

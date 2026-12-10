@@ -63,6 +63,13 @@ public sealed class SkinRenderer
     float[] _depth = Array.Empty<float>();
     int _cw, _ch;
 
+    /// <summary>Отдаёт буферы кадра сборщику мусора (при следующем Render они создаются заново).</summary>
+    public void ReleaseBuffers()
+    {
+        _col = Array.Empty<byte>();
+        _depth = Array.Empty<float>();
+    }
+
     /// <summary>Рисует модель в буфер BGRA (premultiplied) размером width×height. ss — сглаживание (1–3).</summary>
     public void Render(byte[] dst, int width, int height, float yawDeg, float pitchDeg, float zoom = 1f, int ss = 2)
     {

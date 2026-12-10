@@ -9,10 +9,10 @@ global using System.Text.Json.Nodes;
 global using System.Text.Json.Serialization;
 global using System.Text.RegularExpressions;
 global using System.Xml.Linq;
-<<<<<<< HEAD
 global using Lithium.Core.Achievements;
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
+global using Lithium.Core.Backups;
+global using Lithium.Core.Configs;
+global using Lithium.Core.Updates;
 global using Lithium.Core.Auth;
 global using Lithium.Core.Infra;
 global using Lithium.Core.Minecraft;

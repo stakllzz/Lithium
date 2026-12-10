@@ -8,6 +8,7 @@ namespace Lithium.Launcher.ViewModels;
 public partial class SetupDot : ObservableObject
 {
     [ObservableProperty] private bool isOn;
+    [ObservableProperty] private bool isCurrent;
 }
 
 /// <summary>
@@ -23,13 +24,14 @@ public partial class MainViewModel
 
     [ObservableProperty] private bool showSetup;
     [ObservableProperty] private string setupPage = "Welcome";
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(SetupCanBack), nameof(SetupCanSkip), nameof(SetupNextLabel))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(SetupCanBack), nameof(SetupCanSkip), nameof(SetupNextLabel), nameof(SetupStepText))]
     private int setupIndex;
     [ObservableProperty] private bool setupCreateInstance = true;
     [ObservableProperty] private string setupMsNote = "";
     [ObservableProperty] private string setupSummaryAccount = "";
     [ObservableProperty] private string setupSummaryInstance = "";
 
+    public string SetupStepText => $"{SetupIndex + 1} / {SetupPages.Length}";
     public bool SetupIsLast => SetupIndex == SetupPages.Length - 1;
     public bool SetupCanBack => SetupIndex > 0 && !SetupIsLast;
     public bool SetupCanSkip => !SetupIsLast;
@@ -38,7 +40,7 @@ public partial class MainViewModel
     partial void OnSetupIndexChanged(int value)
     {
         SetupPage = SetupPages[value];
-        for (int i = 0; i < SetupDots.Count; i++) SetupDots[i].IsOn = i <= value;
+        for (int i = 0; i < SetupDots.Count; i++) { SetupDots[i].IsOn = i <= value; SetupDots[i].IsCurrent = i == value; }
         if (SetupPages[value] == "Done") BuildSetupSummary();
     }
 
@@ -60,7 +62,7 @@ public partial class MainViewModel
     void BeginSetup(bool firstRun)
     {
         SetupDots.Clear();
-        for (int i = 0; i < SetupPages.Length; i++) SetupDots.Add(new SetupDot { IsOn = i == 0 });
+        for (int i = 0; i < SetupPages.Length; i++) SetupDots.Add(new SetupDot { IsOn = i == 0, IsCurrent = i == 0 });
         SetupCreateInstance = Instances.Count == 0;
         SetupMsNote = "";
         // Разумная память по умолчанию: половина доступной, от 2 до 8 ГБ (повторный запуск мастера значения не трогает)
@@ -139,10 +141,7 @@ public partial class MainViewModel
     void FinishSetup()
     {
         SaveSettings();   // память, автозагрузка Java, анимации
-<<<<<<< HEAD
         AchMark("setupDone");
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         Ctx.Settings.SetupDone = true;
         try { Ctx.Settings.Save(); } catch (Exception e) { Log.Warn("Не удалось сохранить настройки: " + e.Message); }
         ShowSetup = false;

@@ -110,10 +110,7 @@ public partial class MainViewModel
             try
             {
                 await Ctx.Textures.Install(i, c.Entry, MakeProgress(), _cts.Token);
-<<<<<<< HEAD
                 AchAdd("texturesInstalled");
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
                 RefreshInstalledTextures();
                 Status = $"Текстурпак «{c.Title}» установлен. Включите его в игре: Настройки → Ресурспаки";
             }

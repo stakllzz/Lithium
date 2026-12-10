@@ -16,10 +16,7 @@ public static class AppPaths
     public static string AccountsFile => Path.Combine(Root, "accounts.json");
     public static string InstancesFile => Path.Combine(Root, "instances.json");
     public static string ServersFile => Path.Combine(Root, "servers.json");
-<<<<<<< HEAD
     public static string AchievementsFile => Path.Combine(Root, "achievements.json");
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
     public static string SkinsFile => Path.Combine(Root, "skins.json");
     public static string ManifestCache => Path.Combine(Cache, "version_manifest.json");
 

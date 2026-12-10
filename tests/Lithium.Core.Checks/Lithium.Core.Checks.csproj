@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Проверки ядра без внешних зависимостей: импорт сборок (Modrinth, CurseForge, Prism/MultiMC), Quilt, каталоги модов.
-       Сеть не нужна: CurseForge и Modrinth заменяются локальным сервером. Запуск: dotnet run --project tests/Lithium.Core.Checks -->
+       Сеть не нужна: CurseForge и Modrinth заменяются локальным сервером. Запуск описан в README, раздел «Проверки» (в XML-комментарии нельзя писать двойной дефис) -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>

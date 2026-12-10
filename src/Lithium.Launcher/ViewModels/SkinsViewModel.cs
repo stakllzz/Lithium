@@ -112,10 +112,7 @@ public partial class SkinsViewModel : ObservableObject
             Items.Add(card);
             Selected = card;
             RefreshWorn();
-<<<<<<< HEAD
             _m.AchAdd("skinsImported");
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             _m.Status = $"Скин «{e.Name}» добавлен — нажмите «Носить», чтобы надеть его на профиль";
         }
         catch (SkinException ex) { _m.Status = ex.Message; }
@@ -130,10 +127,7 @@ public partial class SkinsViewModel : ObservableObject
         if (!acc.IsOffline) { _m.Status = "Скины Lithium работают только с офлайн-профилем"; return; }
         Svc.Wear(acc.Id, s.Entry);
         RefreshWorn();
-<<<<<<< HEAD
         _m.AchMark("skinsWorn");
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         _m.Status = $"Скин «{s.Name}» надет на профиль {acc.Name} — запустите игру";
     }
 

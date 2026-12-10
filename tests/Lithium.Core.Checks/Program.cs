@@ -2,11 +2,11 @@ using Lithium.Core;
 using Lithium.Core.Infra;
 using Lithium.Core.Modding;
 using Lithium.Core.Profiles;
-<<<<<<< HEAD
 using Lithium.Core.Achievements;
 using Lithium.Core.Effects;
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
+using Lithium.Core.Backups;
+using Lithium.Core.Configs;
+using Lithium.Core.Updates;
 using System.IO.Compression;
 using System.Net;
 using System.Text;
@@ -46,7 +46,7 @@ int port = 18700 + Random.Shared.Next(200);
 listener.Prefixes.Add($"http://127.0.0.1:{port}/");
 listener.Start();
 var seen = new List<string>();
-string cfFilesJson = "{\"data\":[]}", cfModsJson = "{\"data\":[]}";
+string cfFilesJson = "{\"data\":[]}", cfModsJson = "{\"data\":[]}", ghJson = "{}";
 _ = Task.Run(async () =>
 {
     while (listener.IsListening)
@@ -57,6 +57,7 @@ _ = Task.Run(async () =>
         lock (seen) seen.Add(url);
         string body = "{}"; int code = 200;
         if (url.StartsWith("/cf/mods/files")) { if (c.Request.Headers["x-api-key"] != "KEY") { code = 403; body = "forbidden"; } else body = cfFilesJson; }
+        else if (url.StartsWith("/gh/")) { if (url.Contains("/none/")) { code = 404; body = "{}"; } else if (url.Contains("/boom/")) { code = 500; body = "oops"; } else body = ghJson; }
         else if (url.StartsWith("/cf/mods/search")) body = "{\"data\":[]}";
         else if (url.StartsWith("/cf/mods")) body = cfModsJson;
         else if (url.StartsWith("/mr/search")) body = "{\"hits\":[]}";
@@ -241,7 +242,6 @@ Title("Enum и хранение");
     Check(back.Loader == LoaderType.Quilt, "Quilt читается обратно");
 }
 
-<<<<<<< HEAD
 // ---------- достижения ----------
 Title("Достижения: список");
 {
@@ -387,8 +387,307 @@ Title("Снег: смена размера окна и густоты");
     Check(Math.Abs(kept[0].X - x0) < 1e-6, "при росте густоты прежние снежинки остаются на местах");
 }
 
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
+// ---------- обновления ----------
+Title("Обновления: номера версий");
+{
+    bool P(string t, string expect) { var ok = UpdateService.TryParseVersion(t, out var v); return ok && v.ToString(3) == expect; }
+    Check(P("v1.2.3", "1.2.3") && P("1.2", "1.2.0") && P("V2", "2.0.0") && P("1.2.3-beta.1", "1.2.3") && P("1.4.0+build5", "1.4.0"), "v1.2.3, 1.2, V2, 1.2.3-beta.1, 1.4.0+build5 разбираются");
+    Check(!UpdateService.TryParseVersion("release-5", out _) && !UpdateService.TryParseVersion("1.x", out _) && !UpdateService.TryParseVersion("", out _) && !UpdateService.TryParseVersion(null, out _), "мусор и пустое значение отклоняются");
+    UpdateService.TryParseVersion("1.10.0", out var a); UpdateService.TryParseVersion("1.9.9", out var b);
+    Check(a > b, "1.10.0 новее 1.9.9 (сравнение по числам, не по тексту)");
+}
+Title("Обновления: ответ GitHub");
+{
+    string Rel(string tag, string extra = "") =>
+        "{\"tag_name\":\"" + tag + "\",\"name\":\"Lithium " + tag + "\",\"html_url\":\"https://github.com/o/r/releases/tag/" + tag + "\",\"published_at\":\"2026-12-01T10:00:00Z\"," +
+        "\"body\":\"Что нового\\n- снег\\n- достижения\",\"assets\":[" +
+        "{\"name\":\"LithiumLauncher-win-x64.zip\",\"browser_download_url\":\"https://github.com/o/r/releases/download/" + tag + "/LithiumLauncher-win-x64.zip\"}," +
+        "{\"name\":\"LithiumLauncher-linux-x64.tar.gz\",\"browser_download_url\":\"https://github.com/o/r/releases/download/" + tag + "/LithiumLauncher-linux-x64.tar.gz\"}," +
+        "{\"name\":\"LithiumLauncher-linux-arm64.tar.gz\",\"browser_download_url\":\"https://github.com/o/r/releases/download/" + tag + "/LithiumLauncher-linux-arm64.tar.gz\"}," +
+        "{\"name\":\"LithiumLauncher-linux-x64.tar.gz.sha256\",\"browser_download_url\":\"https://github.com/o/r/releases/download/" + tag + "/x.sha256\"}," +
+        "{\"name\":\"evil-win-x64.zip\",\"browser_download_url\":\"https://evil.example.com/evil-win-x64.zip\"}]" + extra + "}";
+    var up = new UpdateService("o/r", Api("/gh"));
+
+    ghJson = Rel("v1.2.0");
+    var r = await up.Check("1.0.0");
+    Check(r.Status == UpdateStatus.Available && r.Info!.Version == "1.2.0" && r.Info.Tag == "v1.2.0", "новая версия найдена", r.Status + " " + r.Info?.Version);
+    Check(r.Info!.PageUrl == "https://github.com/o/r/releases/tag/v1.2.0" && r.Info.Notes.Contains("снег") && r.Info.Published is not null, "страница релиза, описание и дата");
+    ghJson = Rel("v1.0.0"); Check((await up.Check("1.0.0")).Status == UpdateStatus.UpToDate, "та же версия — обновлений нет");
+    ghJson = Rel("v0.9.0"); Check((await up.Check("1.0.0")).Status == UpdateStatus.UpToDate, "релиз старее установленной версии — обновлений нет");
+    ghJson = Rel("v1.2.0"); Check((await up.Check("1.2.0")).Status == UpdateStatus.UpToDate, "после обновления напоминание пропадает");
+    ghJson = "{\"tag_name\":\"nightly\",\"assets\":[]}"; var bad = await up.Check("1.0.0");
+    Check(bad.Status == UpdateStatus.Failed && bad.Error!.Contains("nightly"), "тег без номера версии — понятная ошибка");
+    ghJson = "{\"tag_name\":\"v2.0.0\",\"draft\":true}"; Check((await up.Check("1.0.0")).Status == UpdateStatus.NoReleases, "черновик релиза игнорируется");
+
+    Check((await new UpdateService("none/x", Api("/gh")).Check("1.0.0")).Status == UpdateStatus.NoReleases, "404 (релизов нет) — не ошибка");
+    var boom = await new UpdateService("boom/x", Api("/gh")).Check("1.0.0");
+    Check(boom.Status == UpdateStatus.Failed && boom.Error!.Contains("500"), "сбой сервера — Failed с причиной", boom.Error);
+    var dead = await new UpdateService("o/r", "http://127.0.0.1:1").Check("1.0.0");
+    Check(dead.Status == UpdateStatus.Failed, "нет сети — Failed без исключения");
+
+    ghJson = Rel("v1.3.0").Replace("\"html_url\":\"https://github.com/o/r/releases/tag/v1.3.0\"", "\"html_url\":\"https://evil.example.com/x\"");
+    var ev = await up.Check("1.0.0");
+    Check(ev.Info!.PageUrl == "https://github.com/o/r/releases/latest", "чужая ссылка на страницу заменяется ссылкой на релизы репозитория");
+    ghJson = Rel("v1.3.0").Replace("Что нового", new string('x', 3000));
+    Check((await up.Check("1.0.0")).Info!.Notes.Length <= 1501, "длинное описание обрезается");
+
+    var assets = System.Text.Json.Nodes.JsonNode.Parse(Rel("v1")) !["assets"]!.AsArray();
+    Check(UpdateService.PickAsset(assets, true, false)!.EndsWith("win-x64.zip") && !UpdateService.PickAsset(assets, true, false)!.Contains("evil"), "Windows: win-x64.zip, чужой хост не берётся");
+    Check(UpdateService.PickAsset(assets, false, false)!.EndsWith("linux-x64.tar.gz"), "Linux x64: linux-x64.tar.gz (не .sha256)");
+    Check(UpdateService.PickAsset(assets, false, true)!.EndsWith("linux-arm64.tar.gz"), "Linux ARM64: linux-arm64.tar.gz");
+    Check(UpdateService.PickAsset(null, true, false) == null && UpdateService.PickAsset(new System.Text.Json.Nodes.JsonArray(), false, false) == null, "нет файлов — null");
+}
+
+// ---------- резервные копии ----------
+Instance NewInstance(string name)
+{
+    var i = new Instance { Name = name, McVersion = "1.20.1" };
+    Directory.CreateDirectory(i.GameDir);
+    return i;
+}
+void Put(Instance i, string rel, string text) { var p = Path.Combine(i.GameDir, rel); Directory.CreateDirectory(Path.GetDirectoryName(p)!); File.WriteAllText(p, text); }
+string[] Entries(string zip) { using var z = ZipFile.OpenRead(zip); return z.Entries.Select(e => e.FullName).OrderBy(x => x).ToArray(); }
+var backupRoot = Path.Combine(data, "backups-test");
+var bk = new BackupService(backupRoot);
+
+Title("Копии: что попадает в архив");
+{
+    var inst = NewInstance("bk1");
+    Put(inst, "saves/World1/level.dat", "L1"); Put(inst, "saves/World1/region/r.0.0.mca", "R"); Put(inst, "saves/World1/session.lock", "lock");
+    Put(inst, "saves/World2/level.dat", "L2");
+    Put(inst, "config/a.toml", "x=1"); Put(inst, "options.txt", "fov:70"); Put(inst, "servers.dat", "S");
+    Put(inst, "mods/m.jar", "J"); Put(inst, "logs/latest.log", "log"); Put(inst, "crash-reports/c.txt", "c"); Put(inst, ".cache/x", "x"); Put(inst, "resourcepacks/p.zip", "P");
+
+    var w = await bk.Create(inst, BackupKind.Worlds, BackupTag.Manual);
+    var we = Entries(w.Path);
+    Check(we.SequenceEqual(new[] { "saves/World1/level.dat", "saves/World1/region/r.0.0.mca", "saves/World2/level.dat" }), "миры: только saves, без session.lock", string.Join(", ", we));
+    var c = await bk.Create(inst, BackupKind.Config, BackupTag.Manual);
+    var ce = Entries(c.Path);
+    Check(ce.SequenceEqual(new[] { "config/a.toml", "options.txt", "servers.dat" }), "настройки: config, options.txt, servers.dat", string.Join(", ", ce));
+    var f = await bk.Create(inst, BackupKind.Full, BackupTag.Manual);
+    var fe = Entries(f.Path);
+    Check(fe.Contains("mods/m.jar") && fe.Contains("resourcepacks/p.zip") && fe.Contains("saves/World1/level.dat"), "полная копия включает моды, ресурспаки и миры");
+    Check(!fe.Any(e => e.StartsWith("logs/") || e.StartsWith("crash-reports/") || e.StartsWith(".cache/") || e.EndsWith("session.lock")), "полная копия без логов, отчётов о крашах, кеша и замков");
+
+    var list = bk.List(inst);
+    Check(list.Count == 3 && list.All(b => b.Tag == BackupTag.Manual) && list.Select(b => b.Kind).Distinct().Count() == 3, "список содержит три копии разных типов");
+    Check(list.SequenceEqual(list.OrderByDescending(b => b.Created).ThenByDescending(b => b.FileName)), "новые копии первыми");
+    Check(list.All(b => b.Size > 0 && File.Exists(b.Path)), "размеры заполнены");
+    Check(!Directory.EnumerateFiles(bk.DirFor(inst), "*.part").Any(), "временных .part-файлов не осталось");
+    Check(!w.Path.StartsWith(inst.GameDir), "копии лежат вне папки инстанса");
+}
+Title("Копии: пустой инстанс, отмена, занятые файлы, прогресс");
+{
+    var empty = NewInstance("bk-empty");
+    try { await bk.Create(empty, BackupKind.Worlds, BackupTag.Manual); Check(false, "должно быть исключение"); }
+    catch (InvalidOperationException e) { Check(e.Message.Contains("нет миров"), "нет миров — понятное сообщение"); }
+    Check(bk.List(empty).Count == 0, "пустая копия не создаётся");
+
+    var inst = NewInstance("bk-cancel");
+    Put(inst, "saves/W/level.dat", new string('a', 5000));
+    var cts = new CancellationTokenSource(); cts.Cancel();
+    try { await bk.Create(inst, BackupKind.Worlds, BackupTag.Manual, null, cts.Token); Check(false, "отмена должна прерывать"); }
+    catch (OperationCanceledException) { Check(true, "отмена прерывает создание"); }
+    Check(!Directory.Exists(bk.DirFor(inst)) || !Directory.EnumerateFiles(bk.DirFor(inst)).Any(), "после отмены нет ни копии, ни .part");
+
+    var seen2 = new List<double>();
+    var big = NewInstance("bk-progress");
+    File.WriteAllBytes(Path.Combine(Directory.CreateDirectory(Path.Combine(big.GameDir, "saves", "W")).FullName, "big.bin"), new byte[3_000_000]);
+    await bk.Create(big, BackupKind.Worlds, BackupTag.Manual, new Progress<ProgressInfo>(p => { lock (seen2) seen2.Add(p.Fraction); }));
+    await Task.Delay(150);
+    Check(seen2.Count > 0 && seen2.Max() >= 0.99, "прогресс доходит до 100 %", seen2.Count.ToString());
+
+    var busy = NewInstance("bk-busy");
+    Put(busy, "saves/W/ok.dat", "ok");
+    var lockedPath = Path.Combine(busy.GameDir, "saves", "W", "busy.dat"); File.WriteAllText(lockedPath, "busy");
+    using (var held = new FileStream(lockedPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+    {
+        try { var info = await bk.Create(busy, BackupKind.Worlds, BackupTag.Manual); Check(Entries(info.Path).Contains("saves/W/ok.dat"), "занятый файл не срывает копию остальных"); }
+        catch (Exception e) { Check(false, "занятый файл не должен срывать копию", e.Message); }
+    }
+}
+Title("Копии: восстановление");
+{
+    var inst = NewInstance("bk-restore");
+    Put(inst, "saves/World1/level.dat", "ORIGINAL"); Put(inst, "saves/World1/data/keep.dat", "KEEP"); Put(inst, "saves/World2/level.dat", "W2");
+    Put(inst, "config/a.toml", "x=1"); Put(inst, "options.txt", "fov:70");
+    var worlds = await bk.Create(inst, BackupKind.Worlds, BackupTag.Manual);
+    var config = await bk.Create(inst, BackupKind.Config, BackupTag.Manual);
+
+    // «Беда»: испортили мир, удалили файл, добавили лишний
+    Put(inst, "saves/World1/level.dat", "BROKEN"); File.Delete(Path.Combine(inst.GameDir, "saves/World1/data/keep.dat")); Put(inst, "saves/World1/extra.txt", "extra");
+    Put(inst, "saves/World3/level.dat", "NEW WORLD");
+    int n = await bk.Restore(inst, worlds);
+    string Read(string rel) => File.ReadAllText(Path.Combine(inst.GameDir, rel));
+    Check(n == 3 && Read("saves/World1/level.dat") == "ORIGINAL" && Read("saves/World1/data/keep.dat") == "KEEP", "мир восстановлен до состояния копии", n.ToString());
+    Check(!File.Exists(Path.Combine(inst.GameDir, "saves/World1/extra.txt")), "лишний файл из испорченного мира убран (мир заменяется целиком)");
+    Check(Read("saves/World3/level.dat") == "NEW WORLD", "мир, которого нет в копии, не тронут");
+    var safety = bk.List(inst).Where(b => b.Tag == BackupTag.Safety).ToList();
+    Check(safety.Count == 1 && safety[0].Kind == BackupKind.Worlds && Entries(safety[0].Path).Contains("saves/World1/extra.txt"), "перед восстановлением сделана страховочная копия с испорченным состоянием");
+
+    Put(inst, "config/a.toml", "x=999"); Put(inst, "config/new.toml", "added");
+    await bk.Restore(inst, config);
+    Check(Read("config/a.toml") == "x=1" && Read("config/new.toml") == "added", "настройки перезаписаны, новые файлы остались");
+}
+Title("Копии: защита от вредоносных архивов");
+{
+    var inst = NewInstance("bk-slip");
+    Put(inst, "saves/W/level.dat", "SAFE");
+    var dir = bk.DirFor(inst); Directory.CreateDirectory(dir);
+    var evil = Path.Combine(dir, "20260101-120000_worlds_manual.zip");
+    using (var fs = File.Create(evil)) using (var z = new ZipArchive(fs, ZipArchiveMode.Create))
+    {
+        var e1 = z.CreateEntry("saves/W/level.dat"); using (var w = new StreamWriter(e1.Open())) w.Write("EVIL");
+        var e2 = z.CreateEntry("saves/../../escaped.txt"); using (var w = new StreamWriter(e2.Open())) w.Write("x");
+    }
+    var info = bk.List(inst).Single();
+    try { await bk.Restore(inst, info); Check(false, "должно быть исключение"); }
+    catch (InvalidDataException e) { Check(true, "недопустимый путь отклонён: " + e.Message); }
+    Check(File.ReadAllText(Path.Combine(inst.GameDir, "saves/W/level.dat")) == "SAFE", "ничего не изменено, потому что архив проверяется до замены файлов");
+    Check(!bk.List(inst).Any(b => b.Tag == BackupTag.Safety), "страховочная копия не создавалась (ошибка раньше)");
+    Check(!File.Exists(Path.Combine(inst.GameDir, "..", "..", "escaped.txt")) && !File.Exists(Path.Combine(data, "escaped.txt")), "за пределы инстанса ничего не записано");
+}
+Title("Копии: очистка и удаление");
+{
+    var inst = NewInstance("bk-prune");
+    Put(inst, "saves/W/level.dat", "x");
+    for (int i = 0; i < 4; i++) await bk.Create(inst, BackupKind.Worlds, BackupTag.Auto);
+    var manual = await bk.Create(inst, BackupKind.Worlds, BackupTag.Manual);
+    Check(bk.List(inst).Count(b => b.Tag == BackupTag.Auto) == 4, "создано 4 автокопии (в одну секунду имена не совпадают)");
+    int removed = bk.Prune(inst, BackupTag.Auto, 2);
+    var left = bk.List(inst);
+    Check(removed == 2 && left.Count(b => b.Tag == BackupTag.Auto) == 2 && left.Any(b => b.Path == manual.Path), "остаются 2 последние автокопии, ручная не тронута");
+    File.WriteAllText(Path.Combine(bk.DirFor(inst), "чужой файл.zip"), "not a backup");
+    Check(bk.List(inst).Count == 3, "посторонние файлы в папке копий игнорируются");
+    foreach (var b in bk.List(inst)) bk.Delete(b);
+    File.Delete(Path.Combine(bk.DirFor(inst), "чужой файл.zip"));
+    Check(bk.List(inst).Count == 0, "копии удалены");
+}
+
+// ---------- конфиги ----------
+Title("Конфиги: список и чтение");
+var cfgSvc = new ConfigService(Path.Combine(data, "cfg-history"));
+{
+    var inst = NewInstance("cfg1");
+    Put(inst, "config/a.toml", "x = 1\ny = 2\n");
+    File.WriteAllBytes(Path.Combine(inst.GameDir, "config", "b.json"), new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes("{\r\n  \"k\": \"значение\"\r\n}\r\n")).ToArray());
+    Put(inst, "config/sub/d.properties", "a=b"); Put(inst, "config/readme.TXT", "hi"); Put(inst, "options.txt", "fov:70");
+    File.WriteAllBytes(Path.Combine(inst.GameDir, "config", "img.png"), new byte[] { 1, 2, 3 });
+    File.WriteAllBytes(Path.Combine(inst.GameDir, "config", "bin.json"), new byte[] { (byte)'{', 0, (byte)'}' });
+    File.WriteAllBytes(Path.Combine(inst.GameDir, "config", "latin.cfg"), new byte[] { 0x63, 0x3D, 0xE9 });   // «c=é» в Latin-1
+    File.WriteAllBytes(Path.Combine(inst.GameDir, "config", "huge.json"), new byte[3_000_000].Select(_ => (byte)'a').ToArray());
+
+    var list = ConfigService.List(inst.GameDir).Select(f => f.Rel).ToList();
+    Check(list.Contains("config/a.toml") && list.Contains("config/b.json") && list.Contains("config/sub/d.properties") && list.Contains("options.txt") && list.Contains("config/readme.TXT"), "найдены конфиги, вложенные папки и options.txt");
+    Check(!list.Contains("config/img.png"), "картинки и прочие не текстовые типы не показываются");
+    Check(list.SequenceEqual(list.OrderBy(x => x, StringComparer.OrdinalIgnoreCase)), "список отсортирован");
+
+    var a = ConfigService.Read(inst.GameDir, "config/a.toml");
+    Check(a.Text == "x = 1\ny = 2\n" && !a.Bom && !a.Crlf, "обычный файл: LF, без BOM");
+    var b = ConfigService.Read(inst.GameDir, "config/b.json");
+    Check(b.Bom && b.Crlf && !b.Text.Contains('\r') && b.Text.Contains("значение"), "BOM и CRLF определены, текст приведён к LF, кириллица цела");
+    foreach (var (rel, why) in new[] { ("config/bin.json", "бинарный"), ("config/latin.cfg", "не UTF-8"), ("config/huge.json", "слишком большой"), ("../outside.txt", "выход за пределы") })
+    {
+        try { ConfigService.Read(inst.GameDir, rel); Check(false, why + ": должно быть исключение"); }
+        catch (Exception e) when (e is InvalidDataException or FileNotFoundException) { Check(true, $"{why} файл не открывается: {e.Message}"); }
+    }
+}
+Title("Конфиги: сохранение, история, конфликты");
+{
+    var inst = NewInstance("cfg2");
+    File.WriteAllBytes(Path.Combine(inst.GameDir, "config", "keep.json") is var kp && Directory.CreateDirectory(Path.GetDirectoryName(kp)!) != null ? kp : kp,
+        new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes("{\r\n  \"v\": 1\r\n}\r\n")).ToArray());
+    var doc = ConfigService.Read(inst.GameDir, "config/keep.json");
+
+    var v2 = cfgSvc.Save(doc, doc.Text.Replace("1", "2"));
+    var raw = File.ReadAllBytes(v2.FullPath);
+    Check(raw.Take(3).SequenceEqual(new byte[] { 0xEF, 0xBB, 0xBF }) && Encoding.UTF8.GetString(raw).Contains("\r\n") && !Encoding.UTF8.GetString(raw).Replace("\r\n", "").Contains('\n'), "BOM и CRLF после сохранения сохранились");
+    Check(v2.Text.Contains("\"v\": 2"), "новое содержимое записано");
+    Check(cfgSvc.History(v2).Count == 1, "прежняя версия попала в историю");
+    Check(!Directory.EnumerateFiles(Path.GetDirectoryName(v2.FullPath)!, "*.lithium-tmp").Any(), "временный файл не остался");
+
+    var same = cfgSvc.Save(v2, v2.Text);
+    Check(cfgSvc.History(same).Count == 1, "сохранение без изменений не плодит версии");
+
+    var v3 = cfgSvc.Save(v2, v2.Text.Replace("2", "3"));
+    Check(cfgSvc.History(v3).Count == 2 && v3.Text.Contains("3"), "каждое изменение добавляет версию");
+
+    // откат переключается между двумя последними версиями
+    var back = cfgSvc.RevertToPrevious(v3);
+    Check(back.Text.Contains("\"v\": 2"), "откат возвращает предыдущую версию");
+    var fwd = cfgSvc.RevertToPrevious(back);
+    Check(fwd.Text.Contains("\"v\": 3"), "повторный откат возвращает отменённую версию");
+
+    // внешнее изменение
+    var stale = fwd;
+    File.WriteAllText(stale.FullPath, "{\"changed\":\"by game\"}");
+    File.SetLastWriteTimeUtc(stale.FullPath, DateTime.UtcNow.AddSeconds(3));
+    try { cfgSvc.Save(stale, "{}"); Check(false, "ожидался конфликт"); }
+    catch (ConfigConflictException e) { Check(true, "изменение файла игрой обнаружено: " + e.Message); }
+    Check(File.ReadAllText(stale.FullPath).Contains("by game"), "при конфликте файл не тронут");
+    var forced = cfgSvc.Save(stale, "{\"mine\":true}", force: true);
+    Check(forced.Text == "{\"mine\":true}" && cfgSvc.History(forced).Any(h => File.ReadAllText(h.Path).Contains("by game")), "перезапись по подтверждению сохраняет чужую версию в истории");
+
+    // лимит истории
+    var d = forced;
+    for (int i = 0; i < 15; i++) d = cfgSvc.Save(d, "{\"n\":" + i + "}");
+    Check(cfgSvc.History(d).Count == 10, "хранится не больше 10 версий", cfgSvc.History(d).Count.ToString());
+
+    var fresh = NewInstance("cfg3"); Put(fresh, "config/new.toml", "a=1");
+    var nd = ConfigService.Read(fresh.GameDir, "config/new.toml");
+    try { cfgSvc.RevertToPrevious(nd); Check(false, "без истории откат невозможен"); }
+    catch (InvalidOperationException e) { Check(true, "откат без истории: " + e.Message); }
+}
+Title("Конфиги: проверка синтаксиса");
+{
+    Check(ConfigService.Validate("a.json", "{ // комментарий\n \"a\": [1, 2,], }").Ok, "JSON с комментариями и лишними запятыми допустим");
+    var bad = ConfigService.Validate("a.json", "{\n \"a\": ,\n}");
+    Check(bad is { Supported: true, Ok: false, Line: 2 } && bad.Message.Contains("строка 2"), "ошибка JSON указывает строку", bad.Message);
+    Check(ConfigService.Validate("pack.mcmeta", "{\"pack\":{}}").Ok, ".mcmeta проверяется как JSON");
+    Check(ConfigService.Validate("a.xml", "<a><b/></a>").Ok, "корректный XML");
+    var bx = ConfigService.Validate("a.xml", "<a><b></a>");
+    Check(bx is { Supported: true, Ok: false } && bx.Line >= 1, "ошибка XML с позицией", bx.Message);
+    var xxe = ConfigService.Validate("a.xml", "<!DOCTYPE a [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><a>&x;</a>");
+    Check(xxe.Supported && !xxe.Message.Contains("root:"), "внешние сущности XML не подгружаются");
+    Check(!ConfigService.Validate("a.toml", "что угодно").Supported && ConfigService.Validate("a.toml", "x").Ok, "для остальных типов проверка не делается и не мешает");
+}
+
+Title("Фон: растровый узор");
+{
+    var h = new HalftoneField();
+    h.Configure(120, 80);
+    var a = (byte[])h.Compute(5).Clone();
+    Check(a.Length == 120 * 80 && h.Cols == 120 && h.Rows == 80, "уровни считаются для каждой ячейки сетки");
+    Check(a.All(l => l <= HalftoneField.Levels), "ступени яркости не выходят за 0…Levels");
+    double lit = a.Count(l => l > 0) / (double)a.Length;
+    Check(lit is > 0.10 and < 0.60, "точками занята разумная доля поля, текст поверх не тонет", $"{lit:P0}");
+
+    var h2 = new HalftoneField();
+    h2.Configure(120, 80);
+    Check(a.SequenceEqual(h2.Compute(5)), "один и тот же момент даёт одну и ту же картинку");
+    Check(a.SequenceEqual(h.Compute(5 + HalftoneField.Period)), "переливание замыкается в цикл без скачка");
+
+    var b = h.Compute(11);
+    double moved = a.Zip(b).Count(p => p.First != p.Second) / (double)a.Length;
+    Check(moved > 0.05, "за несколько секунд узор заметно меняется", $"{moved:P0}");
+    var c = (byte[])h.Compute(5).Clone();
+    double step = c.Zip(h.Compute(5.05)).Count(p => p.First != p.Second) / (double)c.Length;
+    Check(step < 0.10, "между соседними кадрами узор меняется плавно, без мерцания", $"{step:P1}");
+
+    Check(Enumerable.Range(0, 40).All(i => h.Compute(i * 0.9 - 7).All(l => l <= HalftoneField.Levels)), "отрицательное и большое время не ломает расчёт");
+    var tiny = new HalftoneField();
+    tiny.Configure(1, 1);
+    Check(tiny.Compute(3).Length == 1, "сетка из одной ячейки считается");
+    tiny.Configure(0, -5);
+    Check(tiny.Cols == 1 && tiny.Rows == 1, "нулевой и отрицательный размер приводятся к одной ячейке");
+    Check(new HalftoneField().Compute(1).Length == 0, "до Configure считать нечего, но и падать незачем");
+
+    var s0 = new Settings();
+    var old = System.Text.Json.JsonSerializer.Deserialize<Settings>("{\"Snow\": false}", JsonStore.Opts)!;
+    Check(s0.BgPattern && s0.BgShimmer, "по умолчанию фон и переливание включены");
+    Check(old.BgPattern && old.BgShimmer && !old.Snow, "в старом settings.json нет полей фона — остаются значения по умолчанию");
+}
+
 listener.Stop();
 Console.WriteLine($"\nИтог: {pass} успешно, {fail} с ошибкой");
 try { Directory.Delete(data, true); } catch { }

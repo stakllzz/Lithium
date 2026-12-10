@@ -5,35 +5,16 @@ public class ModrinthProvider(string api = "https://api.modrinth.com/v2") : IMod
     readonly string Api = api;
     public string Name => "Modrinth";
     static string Cat(LoaderType l) => l.ToString().ToLowerInvariant();
-<<<<<<< HEAD
     /// <summary>Quilt загружает и моды Fabric, поэтому для него ищем в обеих категориях.</summary>
     static string[] Cats(LoaderType l) => l == LoaderType.Quilt ? new[] { "quilt", "fabric" } : new[] { Cat(l) };
-=======
-<<<<<<< HEAD
-    /// <summary>Quilt загружает и моды Fabric, поэтому для него ищем в обеих категориях.</summary>
-    static string[] Cats(LoaderType l) => l == LoaderType.Quilt ? new[] { "quilt", "fabric" } : new[] { Cat(l) };
-=======
->>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
     static string E(string s) => Uri.EscapeDataString(s);
 
     public async Task<List<ModEntry>> Search(string q, string mc, LoaderType l, int offset, string sort, CancellationToken ct,
         ContentKind kind = ContentKind.Mod)
     {
-<<<<<<< HEAD
         var cats = string.Join(",", Cats(l).Select(c => $"\"categories:{c}\""));
         var facets = kind == ContentKind.Mod
             ? $"[[\"project_type:mod\"],[{cats}],[\"versions:{mc}\"]]"
-=======
-<<<<<<< HEAD
-        var cats = string.Join(",", Cats(l).Select(c => $"\"categories:{c}\""));
-        var facets = kind == ContentKind.Mod
-            ? $"[[\"project_type:mod\"],[{cats}],[\"versions:{mc}\"]]"
-=======
-        var facets = kind == ContentKind.Mod
-            ? $"[[\"project_type:mod\"],[\"categories:{Cat(l)}\"],[\"versions:{mc}\"]]"
->>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             : $"[[\"project_type:resourcepack\"],[\"versions:{mc}\"]]";
         var index = sort is "relevance" or "downloads" or "follows" or "newest" or "updated" ? sort : "relevance";
         if (q.Length == 0 && index == "relevance") index = "downloads";
@@ -49,17 +30,8 @@ public class ModrinthProvider(string api = "https://api.modrinth.com/v2") : IMod
     public async Task<ModFile?> GetLatest(string id, string mc, LoaderType l, CancellationToken ct, ContentKind kind = ContentKind.Mod)
     {
         // У текстурпаков на Modrinth загрузчик всегда «minecraft», поэтому фильтр по загрузчику только для модов.
-<<<<<<< HEAD
         var loaders = kind == ContentKind.Mod
             ? $"&loaders={E("[" + string.Join(",", Cats(l).Select(c => $"\"{c}\"")) + "]")}" : "";
-=======
-<<<<<<< HEAD
-        var loaders = kind == ContentKind.Mod
-            ? $"&loaders={E("[" + string.Join(",", Cats(l).Select(c => $"\"{c}\"")) + "]")}" : "";
-=======
-        var loaders = kind == ContentKind.Mod ? $"&loaders={E($"[\"{Cat(l)}\"]")}" : "";
->>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         var url = $"{Api}/project/{E(id)}/version?game_versions={E($"[\"{mc}\"]")}{loaders}&include_changelog=false";
         var arr = JsonNode.Parse(await Http.GetString(url, ct))!.AsArray();
         // Список отсортирован от новых к старым: берём новейший release, иначе новейший beta/alpha.
@@ -115,17 +87,8 @@ public class CurseForgeProvider(Func<string> key, string api = "https://api.curs
     // CurseForge sortField: 2 популярность, 3 обновление, 6 загрузки, 11 дата выхода
     static int Sort(string s) => s switch { "downloads" => 6, "updated" => 3, "newest" => 11, _ => 2 };
 
-<<<<<<< HEAD
     // Quilt запускает моды Fabric, а проектов с отметкой Quilt на CurseForge почти нет — ищем по Fabric
     static int Loader(LoaderType l) => l switch { LoaderType.Forge => 1, LoaderType.Fabric => 4, LoaderType.Quilt => 4, LoaderType.NeoForge => 6, _ => 0 };
-=======
-<<<<<<< HEAD
-    // Quilt запускает моды Fabric, а проектов с отметкой Quilt на CurseForge почти нет — ищем по Fabric
-    static int Loader(LoaderType l) => l switch { LoaderType.Forge => 1, LoaderType.Fabric => 4, LoaderType.Quilt => 4, LoaderType.NeoForge => 6, _ => 0 };
-=======
-    static int Loader(LoaderType l) => l switch { LoaderType.Forge => 1, LoaderType.Fabric => 4, LoaderType.NeoForge => 6, _ => 0 };
->>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
 
     static ModEntry Map(JsonNode x) => new("CurseForge", x["id"]!.GetValue<int>().ToString(), x["name"]!.GetValue<string>(),
         x["summary"]?.GetValue<string>() ?? "",

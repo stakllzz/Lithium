@@ -87,21 +87,9 @@ public partial class MainViewModel
         if (MainWin is not { } window) return;
         var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-<<<<<<< HEAD
             Title = "Выберите сборку (.mrpack или .zip)",
             AllowMultiple = false,
             FileTypeFilter = new[] { new FilePickerFileType("Сборки (.mrpack, .zip)") { Patterns = new[] { "*.mrpack", "*.zip" } } }
-=======
-<<<<<<< HEAD
-            Title = "Выберите сборку (.mrpack или .zip)",
-            AllowMultiple = false,
-            FileTypeFilter = new[] { new FilePickerFileType("Сборки (.mrpack, .zip)") { Patterns = new[] { "*.mrpack", "*.zip" } } }
-=======
-            Title = "Выберите сборку Modrinth (.mrpack)",
-            AllowMultiple = false,
-            FileTypeFilter = new[] { new FilePickerFileType("Сборки Modrinth") { Patterns = new[] { "*.mrpack" } } }
->>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         });
         var path = files.FirstOrDefault()?.TryGetLocalPath();
         if (string.IsNullOrEmpty(path)) return;
@@ -112,17 +100,12 @@ public partial class MainViewModel
         await RunBusy(async () =>
         {
             // Распаковка и копирование файлов — в фоновом потоке, чтобы окно не зависало
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             var res = await Task.Run(() => Ctx.Modpacks.Import(path, progress, token));
             FinishPackImport(res.Instance, res.Skipped);
         }, "Не удалось установить сборку");
     }
 
     void FinishPackImport(Instance inst, List<string>? skipped = null)
-<<<<<<< HEAD
     {
         Instances.Add(inst);
         SelectedInstance = inst;
@@ -132,27 +115,6 @@ public partial class MainViewModel
         Status = skipped is { Count: > 0 }
             ? $"Сборка «{inst.Name}» установлена, но файлов для ручной загрузки: {skipped.Count}. Список — в lithium-manual-downloads.txt в папке игры"
             : $"Сборка «{inst.Name}» установлена ({inst.Summary}). Первый запуск докачает Minecraft и загрузчик";
-=======
-=======
-            var inst = await Task.Run(() => Ctx.Modpacks.Import(path, progress, token));
-            FinishPackImport(inst);
-        }, "Не удалось установить сборку");
-    }
-
-    void FinishPackImport(Instance inst)
->>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
-    {
-        Instances.Add(inst);
-        SelectedInstance = inst;
-        RefreshStats();
-<<<<<<< HEAD
-        Status = skipped is { Count: > 0 }
-            ? $"Сборка «{inst.Name}» установлена, но файлов для ручной загрузки: {skipped.Count}. Список — в lithium-manual-downloads.txt в папке игры"
-            : $"Сборка «{inst.Name}» установлена ({inst.Summary}). Первый запуск докачает Minecraft и загрузчик";
-=======
-        Status = $"Сборка «{inst.Name}» установлена ({inst.Summary}). Первый запуск докачает Minecraft и загрузчик";
->>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         Page = "Play";
     }
 
@@ -182,10 +144,7 @@ public partial class MainViewModel
         await RunBusy(async () =>
         {
             var r = await Task.Run(() => Ctx.Modpacks.Export(inst, path, progress, token));
-<<<<<<< HEAD
             AchAdd("packsExported");
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             Status = $"Сборка сохранена: модов по ссылкам Modrinth — {r.Linked}, внутри архива — {r.Bundled}, файлов настроек — {r.Overrides}";
             Os.Open(Path.GetDirectoryName(r.Path)!);
         }, "Не удалось экспортировать сборку");

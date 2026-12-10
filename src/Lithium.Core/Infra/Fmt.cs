@@ -3,6 +3,17 @@ namespace Lithium.Core.Infra;
 /// <summary>Форматирование времени и чисел для интерфейса (по-русски).</summary>
 public static class Fmt
 {
+    /// <summary>Размер файла: «512 Б», «1,2 КБ», «350 МБ», «1,3 ГБ».</summary>
+    public static string Size(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} Б";
+        double v = bytes / 1024.0;
+        string[] units = { "КБ", "МБ", "ГБ", "ТБ" };
+        int i = 0;
+        while (v >= 1024 && i < units.Length - 1) { v /= 1024; i++; }
+        return $"{(v >= 100 ? v.ToString("0") : v.ToString("0.#"))} {units[i]}";
+    }
+
     public static string Duration(long seconds)
     {
         if (seconds <= 0) return "0 мин";

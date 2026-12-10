@@ -68,7 +68,7 @@ public class GameService(Settings settings, MinecraftInstaller installer, Loader
             ["user_properties"] = "{}", ["version_name"] = v.Id, ["version_type"] = v.Type ?? "release",
             ["game_directory"] = i.GameDir, ["assets_root"] = AppPaths.Assets,
             ["assets_index_name"] = v.AssetIndex?.Id ?? v.Assets ?? "legacy", ["game_assets"] = MinecraftInstaller.GameAssetsDir(v),
-            ["natives_directory"] = natives, ["launcher_name"] = "Lithium", ["launcher_version"] = "1.0",
+            ["natives_directory"] = natives, ["launcher_name"] = "Lithium", ["launcher_version"] = AppInfo.Version,
             ["classpath"] = string.Join(sep, cp), ["classpath_separator"] = sep, ["library_directory"] = AppPaths.Libraries
         };
 

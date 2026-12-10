@@ -138,10 +138,7 @@ public partial class MainViewModel
         Ctx.Instances.Add(i);
         Instances.Add(i);
         SelectedInstance = i;
-<<<<<<< HEAD
         AchSync();
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         Status = $"Инстанс «{i.Name}» создан";
     }
 
@@ -164,10 +161,7 @@ public partial class MainViewModel
         Ctx.Instances.Save();
         i.Touch();
         ResetModBrowse();
-<<<<<<< HEAD
         AchSync();
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         Status = changed ? "Сохранено. Загрузчик будет установлен при следующем запуске; проверьте совместимость модов" : "Сохранено";
     }
 

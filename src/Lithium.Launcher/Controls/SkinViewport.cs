@@ -56,7 +56,19 @@ public class SkinViewport : Control
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
         _timer.Tick += (_, _) =>
         {
-            if (!AutoRotate || _dragging || _renderer == null || !IsEffectivelyVisible) return;
+            if (!IsEffectivelyVisible)
+            {
+                // Страница с моделью закрыта: буферы рендера (несколько МБ) не держим, при показе они создадутся заново
+                if (_bmp != null)
+                {
+                    _bmp.Dispose();
+                    _bmp = null;
+                    _buf = Array.Empty<byte>();
+                    _renderer?.ReleaseBuffers();
+                }
+                return;
+            }
+            if (!AutoRotate || _dragging || _renderer == null) return;
             _yaw = (_yaw + (float)RotateSpeed) % 360f;
             InvalidateVisual();
         };

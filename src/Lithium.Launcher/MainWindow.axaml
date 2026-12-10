@@ -20,9 +20,13 @@
           </StackPanel>
         </StackPanel>
 
-<<<<<<< HEAD
         <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="8,6,0,0">
-          <TextBlock Text="{Binding VersionText}" FontSize="11" Foreground="{StaticResource TextFaintBrush}" VerticalAlignment="Center"/>
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Text="{Binding VersionText}" FontSize="11" Foreground="{StaticResource TextFaintBrush}" VerticalAlignment="Center"/>
+            <!-- Появляется, когда на GitHub вышла новая версия; ведёт в «Настройки → Обновления» -->
+            <Button Classes="tab" Padding="6,2" FontSize="11" IsVisible="{Binding UpdateAvailable}" Content="{Binding UpdateBadgeText}"
+                    Foreground="{DynamicResource AccentBrush}" Command="{Binding GoCommand}" CommandParameter="Settings"/>
+          </StackPanel>
           <!-- Быстрый переключатель снега: голубая снежинка — идёт снег, серая — выключен -->
           <Button Grid.Column="1" Classes="tab" Padding="7,5" ToolTip.Tip="{Binding SnowButtonTip}" Command="{Binding ToggleSnowCommand}">
             <Grid>
@@ -31,9 +35,6 @@
             </Grid>
           </Button>
         </Grid>
-=======
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding VersionText}" FontSize="11" Foreground="{StaticResource TextFaintBrush}" Margin="8,6,0,0"/>
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         <Button DockPanel.Dock="Bottom" Classes="nav" Command="{Binding OpenLogsCommand}" Content="Папка журналов" FontSize="12" Padding="14,8"/>
         <Button DockPanel.Dock="Bottom" Classes="nav" Command="{Binding OpenDataFolderCommand}" Content="Папка данных" FontSize="12" Padding="14,8"/>
         <Border DockPanel.Dock="Bottom" Classes="card" Padding="10" Margin="0,0,0,10">
@@ -48,75 +49,93 @@
 
         <Grid VerticalAlignment="Top">
         <StackPanel Spacing="2">
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Play}" Command="{Binding GoCommand}" CommandParameter="Play"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconPlay}"/><TextBlock Text="Играть" VerticalAlignment="Center"/></StackPanel></Button>
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Servers}" Command="{Binding GoCommand}" CommandParameter="Servers"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconServer}"/><TextBlock Text="Серверы" VerticalAlignment="Center"/></StackPanel></Button>
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Versions}" Command="{Binding GoCommand}" CommandParameter="Versions"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconVersions}"/><TextBlock Text="Версии" VerticalAlignment="Center"/></StackPanel></Button>
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Instances}" Command="{Binding GoCommand}" CommandParameter="Instances"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconFolder}"/><TextBlock Text="Инстансы" VerticalAlignment="Center"/></StackPanel></Button>
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Content}" Command="{Binding GoCommand}" CommandParameter="Content"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconContent}"/><TextBlock Text="Контент" VerticalAlignment="Center"/></StackPanel></Button>
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Accounts}" Command="{Binding GoCommand}" CommandParameter="Accounts"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconUser}"/><TextBlock Text="Аккаунты" VerticalAlignment="Center"/></StackPanel></Button>
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Skins}" Command="{Binding GoCommand}" CommandParameter="Skins"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconSkin}"/><TextBlock Text="Скины" VerticalAlignment="Center"/></StackPanel></Button>
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Stats}" Command="{Binding GoCommand}" CommandParameter="Stats"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconStats}"/><TextBlock Text="Статистика" VerticalAlignment="Center"/></StackPanel></Button>
-<<<<<<< HEAD
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Achievements}" Command="{Binding GoCommand}" CommandParameter="Achievements"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconTrophy}"/><TextBlock Text="Достижения" VerticalAlignment="Center"/></StackPanel></Button>
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
-          <Button Classes="nav" Height="36" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Settings}" Command="{Binding GoCommand}" CommandParameter="Settings"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconSettings}"/><TextBlock Text="Настройки" VerticalAlignment="Center"/></StackPanel></Button>
+          <Button Classes="nav" Height="40" Classes.active="{Binding Section, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Play}" Command="{Binding GoSectionCommand}" CommandParameter="Play"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconPlay}"/><TextBlock Text="Играть" VerticalAlignment="Center"/></StackPanel></Button>
+          <Button Classes="nav" Height="40" Classes.active="{Binding Section, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Library}" Command="{Binding GoSectionCommand}" CommandParameter="Library"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconFolder}"/><TextBlock Text="Библиотека" VerticalAlignment="Center"/></StackPanel></Button>
+          <Button Classes="nav" Height="40" Classes.active="{Binding Section, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Content}" Command="{Binding GoSectionCommand}" CommandParameter="Content"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconContent}"/><TextBlock Text="Контент" VerticalAlignment="Center"/></StackPanel></Button>
+          <Button Classes="nav" Height="40" Classes.active="{Binding Section, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Profile}" Command="{Binding GoSectionCommand}" CommandParameter="Profile"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconUser}"/><TextBlock Text="Профиль" VerticalAlignment="Center"/></StackPanel></Button>
+          <Button Classes="nav" Height="40" Classes.active="{Binding Section, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Settings}" Command="{Binding GoSectionCommand}" CommandParameter="Settings"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Classes="ico" Data="{StaticResource IconSettings}"/><TextBlock Text="Настройки" VerticalAlignment="Center"/></StackPanel></Button>
         </StackPanel>
-          <!-- шаг = высота кнопки 36 + интервал 2; положение задаёт MainWindow.axaml.cs -->
+          <!-- шаг = высота кнопки 40 + интервал 2; положение задаёт MainWindow.axaml.cs -->
           <Border x:Name="NavIndicator" Classes="nav-indicator" Width="3" Height="16" CornerRadius="2"
-                  HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,10,0,0" IsHitTestVisible="False"
+                  HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,12,0,0" IsHitTestVisible="False"
                   Background="{DynamicResource AccentBrush}" RenderTransform="translateY(0px)"/>
         </Grid>
       </DockPanel>
     </Border>
 
-    <Grid Grid.Column="1" RowDefinitions="*,Auto" ClipToBounds="True">
-      <Grid Grid.Row="0">
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" ClipToBounds="True">
+
+      <!-- Растровый фон за страницами: не принимает мышь; узор и переливание выключаются в «Настройки → Интерфейс → Фон» -->
+      <ctl:HalftoneBackground Grid.RowSpan="3" IsHitTestVisible="False" IsPatternOn="{Binding BgOn}" IsShimmering="{Binding BgAnimated}"/>
+
+      <!-- Вкладки раздела: Библиотека, Профиль и Настройки состоят из нескольких страниц -->
+      <Grid Grid.Row="0" Margin="40,18,40,0" HorizontalAlignment="Left" IsVisible="{Binding SectionHasTabs}">
+        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Section, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Library}">
+          <Button Classes="tab" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Instances}" Command="{Binding GoCommand}" CommandParameter="Instances" Content="Инстансы"/>
+          <Button Classes="tab" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Versions}" Command="{Binding GoCommand}" CommandParameter="Versions" Content="Версии"/>
+          <Button Classes="tab" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Servers}" Command="{Binding GoCommand}" CommandParameter="Servers" Content="Серверы"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Section, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Profile}">
+          <Button Classes="tab" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Accounts}" Command="{Binding GoCommand}" CommandParameter="Accounts" Content="Аккаунты"/>
+          <Button Classes="tab" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Skins}" Command="{Binding GoCommand}" CommandParameter="Skins" Content="Скины"/>
+          <Button Classes="tab" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Stats}" Command="{Binding GoCommand}" CommandParameter="Stats" Content="Статистика"/>
+          <Button Classes="tab" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Achievements}" Command="{Binding GoCommand}" CommandParameter="Achievements" Content="Достижения"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Section, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Settings}">
+          <Button Classes="tab" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Settings}" Command="{Binding GoCommand}" CommandParameter="Settings" Content="Настройки"/>
+          <Button Classes="tab" Classes.active="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Files}" Command="{Binding GoCommand}" CommandParameter="Files" Content="Копии и конфиги"/>
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1">
 
         <!-- ============ ИГРАТЬ ============ -->
-        <Grid Margin="40,36,40,24" RowDefinitions="*"
+        <!-- Без карточки: персонаж стоит прямо на фоне, внизу — панель запуска -->
+        <Grid Margin="40,24,40,24" RowDefinitions="*,Auto"
               Classes="page" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Play}">
-          <Border Classes="hero" Padding="28,24" VerticalAlignment="Center">
-            <Grid ColumnDefinitions="*,Auto,*">
 
-              <!-- Слева: инстанс -->
-              <StackPanel VerticalAlignment="Center" Spacing="6" Margin="0,0,24,0">
-                <Border Classes="chip" HorizontalAlignment="Left">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Ellipse Classes="dot" Classes.busy="{Binding IsBusy}" Classes.running="{Binding GameRunning}" Width="7" Height="7" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding HeroState}"/>
-                  </StackPanel>
-                </Border>
-                <TextBlock Margin="0,8,0,0" Text="{Binding SelectedInstance.Name, FallbackValue=Инстанс не выбран}" FontSize="28" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                <TextBlock Text="{Binding SelectedInstance.Summary}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" TextWrapping="Wrap"/>
-                <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap" Text="{Binding SelectedInstance.StatsLine}"/>
-                <TextBlock Classes="label" Margin="0,18,0,4" Text="Инстанс"/>
+          <!-- Сцена: слева сведения об инстансе, по центру персонаж -->
+          <Grid ColumnDefinitions="*,Auto,*" Margin="0,0,0,20">
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Spacing="6" MaxWidth="400">
+              <Border Classes="chip" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse Classes="dot" Classes.busy="{Binding IsBusy}" Classes.running="{Binding GameRunning}" Width="7" Height="7" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding HeroState}"/>
+                </StackPanel>
+              </Border>
+              <TextBlock Margin="0,10,0,0" Text="{Binding SelectedInstance.Name, FallbackValue=Инстанс не выбран}" FontSize="36" FontWeight="SemiBold" LetterSpacing="-0.5" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding SelectedInstance.Summary}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="15" TextWrapping="Wrap"/>
+              <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap" Text="{Binding SelectedInstance.StatsLine}"/>
+            </StackPanel>
+
+            <Grid Grid.Column="1">
+              <!-- Мягкая «тень» под ногами -->
+              <Ellipse Width="230" Height="28" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4" IsHitTestVisible="False">
+                <Ellipse.Fill>
+                  <RadialGradientBrush>
+                    <GradientStop Offset="0" Color="#2AFFFFFF"/>
+                    <GradientStop Offset="1" Color="#00FFFFFF"/>
+                  </RadialGradientBrush>
+                </Ellipse.Fill>
+              </Ellipse>
+              <ctl:SkinViewport Width="340" MinHeight="300" MaxHeight="560" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                                Texture="{Binding HeroSkin}" AutoRotate="{Binding SAnimations}" RotateSpeed="0.6" AllowZoom="False"/>
+            </Grid>
+          </Grid>
+
+          <!-- Панель запуска -->
+          <Border Grid.Row="1" Classes="card" CornerRadius="14" Padding="18,14">
+            <Grid ColumnDefinitions="*,16,*,24,Auto">
+
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Classes="label" Margin="0,0,0,4" Text="Инстанс"/>
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Instances}" SelectedItem="{Binding SelectedInstance}">
                   <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
                 </ComboBox>
               </StackPanel>
 
-              <!-- По центру: персонаж медленно вращается, под ним большая кнопка -->
-              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="14">
-                <ctl:SkinViewport Width="240" Height="330" HorizontalAlignment="Center"
-                                  Texture="{Binding HeroSkin}" AutoRotate="{Binding SAnimations}" RotateSpeed="0.6" AllowZoom="False"/>
-                <Button Classes="primary big" Width="260" Height="60" Command="{Binding PlayCommand}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding !GameRunning}">
-                  <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
-                    <PathIcon Data="{StaticResource IconPlay}" Width="18" Height="18"/>
-                    <TextBlock Text="Играть" FontSize="18" VerticalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
-                <Button Classes="big danger" Width="260" Height="60" Command="{Binding StopCommand}">
-                  <Button.IsVisible><MultiBinding Converter="{x:Static BoolConverters.Or}"><Binding Path="GameRunning"/><Binding Path="IsBusy"/></MultiBinding></Button.IsVisible>
-                  <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
-                    <PathIcon Data="{StaticResource IconStop}" Width="14" Height="14"/>
-                    <TextBlock Text="Остановить" FontSize="18" VerticalAlignment="Center"/>
-                  </StackPanel>
-                </Button>
-              </StackPanel>
-
-              <!-- Справа: аккаунт -->
-              <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="24,0,0,0">
+              <StackPanel Grid.Column="2" VerticalAlignment="Center">
                 <TextBlock Classes="label" Margin="0,0,0,4" Text="Аккаунт"/>
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}"
                           IsVisible="{Binding SelectedAccount, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -129,12 +148,28 @@
                   <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" Content="Готово" Command="{Binding AddOfflineAccountCommand}"/>
                 </Grid>
               </StackPanel>
+
+              <Grid Grid.Column="4" VerticalAlignment="Bottom">
+                <Button Classes="primary big" Width="240" Height="54" Command="{Binding PlayCommand}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding !GameRunning}">
+                  <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconPlay}" Width="18" Height="18"/>
+                    <TextBlock Text="Играть" FontSize="18" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+                <Button Classes="big danger" Width="240" Height="54" Command="{Binding StopCommand}">
+                  <Button.IsVisible><MultiBinding Converter="{x:Static BoolConverters.Or}"><Binding Path="GameRunning"/><Binding Path="IsBusy"/></MultiBinding></Button.IsVisible>
+                  <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconStop}" Width="14" Height="14"/>
+                    <TextBlock Text="Остановить" FontSize="18" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+              </Grid>
             </Grid>
           </Border>
         </Grid>
 
         <!-- ============ ВЕРСИИ ============ -->
-        <Grid Margin="40,36,40,24" RowDefinitions="Auto,Auto,*,Auto"
+        <Grid Margin="40,12,40,24" RowDefinitions="Auto,Auto,*,Auto"
               Classes="page" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Versions}">
           <StackPanel Spacing="4">
             <TextBlock Classes="h1" Text="Версии Minecraft"/>
@@ -169,7 +204,7 @@
         </Grid>
 
         <!-- ============ ИНСТАНСЫ ============ -->
-        <Grid Margin="40,36,40,24" ColumnDefinitions="320,*" RowDefinitions="Auto,*"
+        <Grid Margin="40,12,40,24" ColumnDefinitions="320,*" RowDefinitions="Auto,*"
               Classes="page" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Instances}">
           <StackPanel Grid.ColumnSpan="2" Spacing="4" Margin="0,0,0,20">
             <TextBlock Classes="h1" Text="Инстансы"/>
@@ -373,17 +408,8 @@
           <Grid Grid.Row="2" Margin="0,14,0,0" RowDefinitions="Auto,Auto,*" Classes="tabpage"
                 IsVisible="{Binding ContentTab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Packs}">
           <StackPanel Orientation="Horizontal" Spacing="10">
-<<<<<<< HEAD
             <Button Classes="primary" Padding="18,10" Content="Импорт из файла…" Command="{Binding ImportPackFileCommand}" IsEnabled="{Binding !IsBusy}"
                           ToolTip.Tip="Сборки .mrpack (Modrinth) и .zip (CurseForge, Prism Launcher, MultiMC)"/>
-=======
-<<<<<<< HEAD
-            <Button Classes="primary" Padding="18,10" Content="Импорт из файла…" Command="{Binding ImportPackFileCommand}" IsEnabled="{Binding !IsBusy}"
-                          ToolTip.Tip="Сборки .mrpack (Modrinth) и .zip (CurseForge, Prism Launcher, MultiMC)"/>
-=======
-            <Button Classes="primary" Padding="18,10" Content="Импорт из файла…" Command="{Binding ImportPackFileCommand}" IsEnabled="{Binding !IsBusy}"/>
->>>>>>> ebf5081875869ccc7b963d10358789de15052bf3
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             <Button Padding="18,10" Content="Экспорт инстанса…" Command="{Binding ExportPackCommand}" IsEnabled="{Binding !IsBusy}"
                     ToolTip.Tip="Сохраняет выбранный инстанс в файл .mrpack"/>
           </StackPanel>
@@ -560,7 +586,7 @@
         </Grid>
 
         <!-- ============ АККАУНТЫ ============ -->
-        <Grid Margin="40,36,40,24" RowDefinitions="Auto,Auto,*"
+        <Grid Margin="40,12,40,24" RowDefinitions="Auto,Auto,*"
               Classes="page" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Accounts}">
           <StackPanel Spacing="4">
             <TextBlock Classes="h1" Text="Аккаунты"/>
@@ -622,7 +648,7 @@
 
   
       <!-- ============ СКИНЫ ============ -->
-        <Grid Margin="40,36,40,24" RowDefinitions="Auto,*" Classes="page"
+        <Grid Margin="40,12,40,24" RowDefinitions="Auto,*" Classes="page"
               IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Skins}">
           <StackPanel Spacing="4">
             <TextBlock Classes="h1" Text="Скины"/>
@@ -692,7 +718,7 @@
         </Grid>
 
       <!-- ============ СЕРВЕРЫ ============ -->
-      <Grid Margin="40,36,40,24" RowDefinitions="Auto,Auto,*" Classes="page"
+      <Grid Margin="40,12,40,24" RowDefinitions="Auto,Auto,*" Classes="page"
             IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Servers}">
         <Grid ColumnDefinitions="*,280">
           <StackPanel Spacing="4">
@@ -775,7 +801,7 @@
       </Grid>
 
       <!-- ============ СТАТИСТИКА ============ -->
-      <Grid Margin="40,36,40,24" RowDefinitions="Auto,Auto,*" Classes="page"
+      <Grid Margin="40,12,40,24" RowDefinitions="Auto,Auto,*" Classes="page"
             IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Stats}">
         <StackPanel Spacing="4">
           <TextBlock Classes="h1" Text="Статистика"/>
@@ -830,9 +856,8 @@
         </Border>
       </Grid>
 
-<<<<<<< HEAD
       <!-- ============ ДОСТИЖЕНИЯ ============ -->
-      <Grid Margin="40,36,40,24" RowDefinitions="Auto,*" Classes="page"
+      <Grid Margin="40,12,40,24" RowDefinitions="Auto,*" Classes="page"
             IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Achievements}">
         <StackPanel Spacing="4">
           <TextBlock Classes="h1" Text="Достижения"/>
@@ -882,10 +907,133 @@
         </ScrollViewer>
       </Grid>
 
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
+      <!-- ============ КОПИИ И КОНФИГИ ============ -->
+      <Grid Margin="40,12,40,24" RowDefinitions="Auto,Auto,*" Classes="page"
+            IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Files}">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="h1" Text="Копии и конфиги"/>
+            <TextBlock Classes="muted" Text="Резервные копии миров и настроек, редактор файлов конфигурации"/>
+          </StackPanel>
+          <ComboBox Grid.Column="1" Width="260" VerticalAlignment="Center" ItemsSource="{Binding Instances}" SelectedItem="{Binding SelectedInstance}">
+            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,18,0,14">
+          <Button Classes="tab" Classes.active="{Binding FilesTab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Backups}"
+                  Command="{Binding SetFilesTabCommand}" CommandParameter="Backups" Content="Резервные копии"/>
+          <Button Classes="tab" Classes.active="{Binding FilesTab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Configs}"
+                  Command="{Binding SetFilesTabCommand}" CommandParameter="Configs" Content="Конфиги"/>
+        </StackPanel>
+
+        <!-- Резервные копии -->
+        <ScrollViewer Grid.Row="2" IsVisible="{Binding FilesTab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Backups}">
+          <StackPanel Spacing="14" Margin="0,0,10,0">
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="h2" Text="Создать копию"/>
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="Миры — папка saves. Настройки — config, options.txt и servers.dat. Весь инстанс — всё, кроме логов, отчётов о крашах и кеша. Копии лежат в папке данных лаунчера, отдельно от инстанса, поэтому переживут его удаление."/>
+                <WrapPanel>
+                  <Button Classes="primary" Margin="0,0,8,8" Content="Копия миров" Command="{Binding CreateBackupCommand}" CommandParameter="worlds" IsEnabled="{Binding !IsBusy}"/>
+                  <Button Margin="0,0,8,8" Content="Копия настроек" Command="{Binding CreateBackupCommand}" CommandParameter="config" IsEnabled="{Binding !IsBusy}"/>
+                  <Button Margin="0,0,8,8" Content="Весь инстанс" Command="{Binding CreateBackupCommand}" CommandParameter="full" IsEnabled="{Binding !IsBusy}"/>
+                  <Button Margin="0,0,8,8" Content="Открыть папку копий" Command="{Binding OpenBackupFolderCommand}"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Classes="h2" Text="Автоматические копии"/>
+                <CheckBox Margin="0,8,0,0" Content="Копировать миры перед запуском игры (не чаще раза в 30 минут)" IsChecked="{Binding AutoBackupWorlds}"/>
+                <TextBlock Classes="label" Text="Сколько автокопий хранить"/>
+                <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding AutoBackupWorlds}">
+                  <Slider Minimum="1" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding AutoBackupKeep}"/>
+                  <TextBlock Grid.Column="1" Margin="14,0,0,0" MinWidth="28" VerticalAlignment="Center" TextAlignment="Right" Text="{Binding AutoBackupKeep, StringFormat={}{0:0}}"/>
+                </Grid>
+                <TextBlock Classes="muted" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" Text="Старые автокопии удаляются сами; копии, сделанные вручную, не трогаются. Если миры большие, копия перед запуском займёт время."/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Classes="h2" Text="Копии инстанса"/>
+                <TextBlock Classes="muted" Margin="0,8,0,0" Text="Копий пока нет" IsVisible="{Binding BackupsEmpty}"/>
+                <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding BackupItems}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Padding="0,10" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                          <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{Binding KindText}" FontWeight="SemiBold"/>
+                              <Border Classes="chip"><TextBlock Text="{Binding TagText}" FontSize="11"/></Border>
+                            </StackPanel>
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Details}"/>
+                          </StackPanel>
+                          <Button Grid.Column="1" Margin="0,0,8,0" Classes.primary="{Binding RestoreArmed}" Content="{Binding RestoreLabel}" Command="{Binding RestoreCommand}"/>
+                          <Button Grid.Column="2" Classes.danger="{Binding DeleteArmed}" Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Конфиги -->
+        <Grid Grid.Row="2" ColumnDefinitions="300,*" IsVisible="{Binding FilesTab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Configs}">
+          <Border Classes="card" Padding="12" Margin="0,0,12,0">
+            <DockPanel>
+              <TextBox DockPanel.Dock="Top" Margin="0,0,0,8" Watermark="Поиск файла" Text="{Binding ConfigFilter}"/>
+              <TextBlock DockPanel.Dock="Top" Classes="muted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding ConfigsEmpty}"
+                         Text="В инстансе пока нет конфигов: они появляются после первого запуска игры с модами."/>
+              <ListBox ItemsSource="{Binding ConfigFiles}" SelectedItem="{Binding SelectedConfig}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Spacing="1">
+                      <TextBlock Text="{Binding Rel}" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Classes="muted" FontSize="11" Text="{Binding Details}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="card" Padding="14">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+              <TextBlock Classes="muted" Text="Выберите файл слева" IsVisible="{Binding !HasConfig}"/>
+              <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasConfig}">
+                <TextBlock Text="{Binding ConfigInfo}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Margin="12,0,0,0" FontSize="12" Foreground="{DynamicResource AccentBrush}" Text="● не сохранено" IsVisible="{Binding ConfigDirty}"/>
+              </Grid>
+              <TextBlock Grid.Row="1" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{StaticResource DangerBrush}" Text="{Binding ConfigMessage}"
+                         IsVisible="{Binding ConfigMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              <TextBox Grid.Row="2" Margin="0,10,0,10" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
+                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="13"
+                       ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                       IsVisible="{Binding ConfigEditable}" Text="{Binding ConfigText}">
+                <TextBox.KeyBindings><KeyBinding Gesture="Ctrl+S" Command="{Binding SaveConfigCommand}"/></TextBox.KeyBindings>
+              </TextBox>
+              <StackPanel Grid.Row="3" Spacing="8">
+                <TextBlock FontSize="12" TextWrapping="Wrap" Text="{Binding ConfigStatus}" Foreground="{StaticResource TextSecondaryBrush}"
+                           IsVisible="{Binding ConfigStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource DangerBrush}" Text="Игра запущена: изменения вступят в силу после её перезапуска, а некоторые моды перезапишут файл при выходе." IsVisible="{Binding GameRunning}"/>
+                <WrapPanel IsVisible="{Binding ConfigEditable}">
+                  <Button Classes="primary" Margin="0,0,8,0" Content="Сохранить" Command="{Binding SaveConfigCommand}" IsEnabled="{Binding ConfigDirty}"/>
+                  <Button Margin="0,0,8,0" Content="Отменить правки" Command="{Binding ReloadConfigCommand}" IsEnabled="{Binding ConfigDirty}"/>
+                  <Button Margin="0,0,8,0" Content="Прежняя версия" Command="{Binding RevertConfigCommand}"/>
+                  <Button Margin="0,0,8,0" Content="Во внешнем редакторе" Command="{Binding OpenConfigExternalCommand}"/>
+                  <Button Content="Папка" Command="{Binding OpenConfigFolderCommand}"/>
+                </WrapPanel>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+
       <!-- ============ НАСТРОЙКИ ============ -->
-        <ScrollViewer Margin="40,36,40,0" Classes="page" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Settings}">
+        <ScrollViewer Margin="40,12,40,0" Classes="page" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Settings}">
           <StackPanel Spacing="2" MaxWidth="780" HorizontalAlignment="Left" Margin="0,0,16,0">
             <TextBlock Classes="h1" Text="Настройки"/>
             <TextBlock Classes="muted" Text="Java, внешний вид, запуск игры и Discord"/>
@@ -970,7 +1118,38 @@
             </Border>
             <Border Classes="card" Margin="0,0,0,14">
               <StackPanel>
-<<<<<<< HEAD
+                <TextBlock Classes="h2" Text="Обновления"/>
+                <TextBlock Classes="muted" Margin="0,2,0,8" Text="{Binding CurrentVersionText}"/>
+                <TextBlock TextWrapping="Wrap" Text="{Binding UpdateStatusText}"/>
+                <CheckBox Margin="0,8,0,0" Content="Проверять обновления при запуске" IsChecked="{Binding AutoCheckUpdates}"/>
+                <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="Проверить сейчас" Command="{Binding CheckUpdatesNowCommand}" IsEnabled="{Binding !UpdateChecking}"/>
+                <Border Margin="0,12,0,0" Padding="14" CornerRadius="8" BorderThickness="1" IsVisible="{Binding UpdateAvailable}"
+                        BorderBrush="{DynamicResource AccentLineBrush}" Background="{StaticResource SurfaceRaisedBrush}">
+                  <StackPanel Spacing="8">
+                    <TextBlock FontWeight="SemiBold" Text="{Binding UpdateTitle}" TextWrapping="Wrap"/>
+                    <ScrollViewer MaxHeight="140">
+                      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding UpdateNotes}"/>
+                    </ScrollViewer>
+                    <WrapPanel>
+                      <Button Classes="primary" Margin="0,0,8,0" Content="Скачать" Command="{Binding DownloadUpdateCommand}"/>
+                      <Button Margin="0,0,8,0" Content="Что нового" Command="{Binding OpenReleasePageCommand}"/>
+                      <Button Content="Пропустить эту версию" Command="{Binding SkipUpdateCommand}"/>
+                    </WrapPanel>
+                    <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Лаунчер сам ничего не заменяет: архив скачивается в браузере, а затем нужно распаковать его поверх программы (данные и настройки хранятся отдельно и не пострадают)."/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+            <Border Classes="card" Margin="0,0,0,14">
+              <StackPanel>
+                <TextBlock Classes="h2" Text="Фон"/>
+                <TextBlock Classes="muted" Margin="0,2,0,8" TextWrapping="Wrap" Text="Чёрно-белый узор из точек за содержимым. Переливание — медленная смена узора и полосы света, которые идут по нему; оно работает, пока включены «Анимации интерфейса»."/>
+                <CheckBox Content="Узорчатый фон" IsChecked="{Binding BgOn}"/>
+                <CheckBox Content="Переливание фона" IsChecked="{Binding BgShimmer}" IsEnabled="{Binding BgOn}"/>
+              </StackPanel>
+            </Border>
+            <Border Classes="card" Margin="0,0,0,14">
+              <StackPanel>
                 <TextBlock Classes="h2" Text="Снег"/>
                 <TextBlock Classes="muted" Margin="0,2,0,8" TextWrapping="Wrap" Text="Лёгкий снег поверх интерфейса: мелкий и полупрозрачный, текст под ним читается. Включается и выключается и значком снежинки внизу слева."/>
                 <CheckBox Content="Падающий снег" IsChecked="{Binding SnowOn}"/>
@@ -980,8 +1159,6 @@
             </Border>
             <Border Classes="card" Margin="0,0,0,14">
               <StackPanel>
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
                 <TextBlock Classes="h2" Text="Язык / Language"/>
                 <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding SLanguage}">
                   <ComboBoxItem Content="Русский"/>
@@ -1060,8 +1237,8 @@
         </ScrollViewer>
 
         <!-- Предупреждение: X-ray текстурпак (перекрывает страницы, пока не выбран ответ) -->
-        <Border IsVisible="{Binding IsXrayWarningOpen}" Background="#B3000000">
-          <Border Classes="card" Width="480" Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border Classes="overlay" IsVisible="{Binding IsXrayWarningOpen}" Background="#B3000000">
+          <Border Classes="card dialog" Width="480" Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Spacing="14">
               <StackPanel Orientation="Horizontal" Spacing="12">
                 <Border Width="40" Height="40" CornerRadius="20" Background="#33FF6B74">
@@ -1082,7 +1259,7 @@
       </Grid>
 
       <!-- ============ Статус-бар ============ -->
-      <Border Grid.Row="1" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,0">
+      <Border Grid.Row="2" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,0">
         <Grid ColumnDefinitions="*,240" Height="40">
           <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
             <Ellipse Classes="dot" Classes.busy="{Binding IsBusy}" Classes.running="{Binding GameRunning}" Width="8" Height="8" VerticalAlignment="Center"/>
@@ -1095,13 +1272,12 @@
 
     <!-- Мастер первого запуска: поверх всего окна, пока не пройден -->
     <app:SetupView Grid.ColumnSpan="2"/>
-<<<<<<< HEAD
 
     <!-- Снег: не принимает мышь, мелкий и полупрозрачный, чтобы не мешать чтению; под уведомлениями -->
     <ctl:SnowCanvas Grid.ColumnSpan="2" IsHitTestVisible="False" IsSnowing="{Binding SnowOn}" Density="{Binding SnowDensity}"/>
 
     <!-- Уведомление об открытом достижении -->
-    <Border Grid.ColumnSpan="2" IsVisible="{Binding ToastVisible}" IsHitTestVisible="False"
+    <Border Classes="toast" Grid.ColumnSpan="2" IsVisible="{Binding ToastVisible}" IsHitTestVisible="False"
             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,64" MaxWidth="380" Padding="14" CornerRadius="10"
             BorderThickness="1" BorderBrush="{DynamicResource AccentLineBrush}" Background="{StaticResource SurfaceRaisedBrush}">
       <Grid ColumnDefinitions="Auto,*">
@@ -1116,7 +1292,5 @@
         </StackPanel>
       </Grid>
     </Border>
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
   </Grid>
 </Window>

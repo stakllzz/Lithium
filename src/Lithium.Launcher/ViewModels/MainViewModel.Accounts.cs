@@ -19,10 +19,7 @@ public partial class MainViewModel
             var acc = Ctx.Accounts.AddOffline(OfflineNick);
             if (!Accounts.Any(a => a.Id == acc.Id)) Accounts.Add(acc);
             SelectedAccount = acc;
-<<<<<<< HEAD
             AchMax("accounts", Accounts.Count);
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             OfflineNick = "";
             Status = $"Профиль «{acc.Name}» готов — можно играть";
         }
@@ -52,11 +49,8 @@ public partial class MainViewModel
             var existing = Accounts.FirstOrDefault(a => a.Id == acc.Id);
             if (existing == null) Accounts.Add(acc);
             SelectedAccount = acc;
-<<<<<<< HEAD
             AchMax("accounts", Accounts.Count);
             AchMark("msLogin");
-=======
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
             Status = $"Вход выполнен: {acc.Name}";
         }
         catch (OperationCanceledException) { Status = "Вход отменён"; }

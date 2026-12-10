@@ -9,9 +9,9 @@ public partial class MainViewModel : ObservableObject
 {
     public LauncherContext Ctx { get; } = new();
     public ObservableCollection<string> LogLines { get; } = new();
-    public string VersionText => "Lithium Launcher 1.0";
+    public string VersionText => $"Lithium Launcher {AppInfo.Version}";
 
-    [ObservableProperty] private string page = "Play";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Section), nameof(SectionHasTabs))] private string page = "Play";
     [ObservableProperty] private string status = "Готов";
     [ObservableProperty] private double progressValue;
     [ObservableProperty] private bool progressIndeterminate;
@@ -35,15 +35,13 @@ public partial class MainViewModel : ObservableObject
 
         InitAccent();
         InitFonts();
-<<<<<<< HEAD
         InitSnow();
+        InitBackground();
+        InitBackups();
+        InitUpdates();
         RefreshHeroSkin();
         InitSetup();
         InitAchievements();
-=======
-        RefreshHeroSkin();
-        InitSetup();
->>>>>>> b0b98f195b93c2fbdfbbcbc6e19e8654e3fbe047
         LoadServers();
         RefreshStats();
         _ = UpdateDiscord();

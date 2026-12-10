@@ -9,7 +9,16 @@ public record ModSortOption(string Key, string Label);
 /// <summary>Загрузка и кэш иконок модов (не более 4 запросов одновременно).</summary>
 public static class IconLoader
 {
+    const int MaxCached = 250;   // дальше самые старые иконки выбрасываются (при повторном показе загрузятся снова)
     static readonly Dictionary<string, Bitmap?> Cache = new();
+    static readonly Queue<string> Order = new();
+
+    static void Put(string url, Bitmap? bmp)
+    {
+        if (!Cache.ContainsKey(url)) Order.Enqueue(url);
+        Cache[url] = bmp;
+        while (Order.Count > MaxCached && Order.TryDequeue(out var old)) Cache.Remove(old);
+    }
     static readonly SemaphoreSlim Gate = new(4);
 
     public static async Task<Bitmap?> Load(string? url)
@@ -23,10 +32,10 @@ public static class IconLoader
             var bytes = await Http.Client.GetByteArrayAsync(url);
             using var ms = new MemoryStream(bytes);
             var bmp = Bitmap.DecodeToWidth(ms, 112);
-            Cache[url] = bmp;
+            Put(url, bmp);
             return bmp;
         }
-        catch { Cache[url] = null; return null; }   // svg и битые иконки — остаётся плитка с буквой
+        catch { Put(url, null); return null; }   // svg и битые иконки — остаётся плитка с буквой
         finally { Gate.Release(); }
     }
 }
