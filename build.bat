@@ -41,6 +41,11 @@ set "T0=%TIME%"
 dotnet publish src\Lithium.Launcher -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist\win-x64 --nologo -v q
 if errorlevel 1 goto fail
 echo.
+if exist LICENSE (
+    copy /y LICENSE dist\win-x64\LICENSE >nul
+) else (
+    echo        %C_YLW%WARNING%C_RST%  LICENSE not found, the archive will be built without it
+)
 echo        %C_GRN%OK%C_RST%  published to dist\win-x64
 echo.
 
@@ -81,7 +86,8 @@ echo %C_RED%  +--------------------------------------------------+%C_RST%
 echo %C_RED%  ^|   BUILD FAILED%C_RST%
 echo %C_RED%  +--------------------------------------------------+%C_RST%
 echo.
-echo   Copy the error text above and send it for a fix.
+echo   See the error above. If it is a bug, please open an issue:
+echo   https://github.com/stakllzz/Lithium/issues
 echo.
 pause
 exit /b 1

@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Сборка и проверки (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Сборка ядра, лаунчера и сервера скинов
+        run: |
+          dotnet build src/Lithium.Core -c Release --nologo
+          dotnet build src/Lithium.Launcher -c Release --nologo
+          dotnet build src/Lithium.SkinServer -c Release --nologo
+      - name: Проверки ядра
+        run: dotnet run --project tests/Lithium.Core.Checks -c Release
+      - name: Установщик и скрипт запуска
+        run: |
+          bash -n build.sh
+          bash -n packaging/install.sh
+          bash -n packaging/uninstall.sh
+          bash tests/installer-check.sh
+
+  windows:
+    name: Сборка лаунчера (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Сборка лаунчера
+        run: dotnet build src/Lithium.Launcher -c Release --nologo

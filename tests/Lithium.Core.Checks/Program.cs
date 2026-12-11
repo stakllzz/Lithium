@@ -1,4 +1,5 @@
 using Lithium.Core;
+using Lithium.Core.Auth;
 using Lithium.Core.Infra;
 using Lithium.Core.Modding;
 using Lithium.Core.Profiles;
@@ -9,6 +10,7 @@ using Lithium.Core.Configs;
 using Lithium.Core.Updates;
 using System.IO.Compression;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 
@@ -686,6 +688,144 @@ Title("Фон: растровый узор");
     var old = System.Text.Json.JsonSerializer.Deserialize<Settings>("{\"Snow\": false}", JsonStore.Opts)!;
     Check(s0.BgPattern && s0.BgShimmer, "по умолчанию фон и переливание включены");
     Check(old.BgPattern && old.BgShimmer && !old.Snow, "в старом settings.json нет полей фона — остаются значения по умолчанию");
+}
+
+// ---------- безопасность загрузок и хранение токенов ----------
+async Task<T?> Thrown<T>(Func<Task> f) where T : Exception
+{
+    try { await f(); return null; }
+    catch (T e) { return e; }
+}
+
+Title("Http.EnsureHttps: схемы и адреса");
+{
+    Check(Http.EnsureHttps("https://a.example/x") == "https://a.example/x", "https остаётся как есть");
+    Check(Http.EnsureHttps("http://a.example/x?y=1") == "https://a.example/x?y=1", "http заменяется на https вместе с путём и параметрами");
+    Check(Http.EnsureHttps("http://a.example:8080/x") == "https://a.example:8080/x", "явный порт сохраняется");
+    Check(Http.EnsureHttps("http://127.0.0.1:1234/x") == "http://127.0.0.1:1234/x", "локальный адрес не трогаем (нужен проверкам)");
+    Check(await Thrown<InvalidDataException>(() => { Http.EnsureHttps("ftp://a.example/x"); return Task.CompletedTask; }) != null, "ftp отвергается");
+    Check(await Thrown<InvalidDataException>(() => { Http.EnsureHttps("не адрес"); return Task.CompletedTask; }) != null, "мусор вместо адреса отвергается");
+}
+
+Title("Http.Download: хеш, размер, существующие файлы");
+{
+    var dl = new HttpListener();
+    int dport = 19000 + Random.Shared.Next(500);
+    dl.Prefixes.Add($"http://127.0.0.1:{dport}/");
+    dl.Start();
+    var hits = new List<string>();
+    var okBytes = Encoding.UTF8.GetBytes("hello world");
+    var bigBytes = new byte[5000]; Array.Fill(bigBytes, (byte)'x');
+    _ = Task.Run(async () =>
+    {
+        while (dl.IsListening)
+        {
+            HttpListenerContext c;
+            try { c = await dl.GetContextAsync(); } catch { break; }
+            var path = c.Request.Url!.AbsolutePath;
+            lock (hits) hits.Add(path);
+            var b = path == "/big" ? bigBytes : okBytes;
+            c.Response.ContentLength64 = b.Length;
+            await c.Response.OutputStream.WriteAsync(b);
+            c.Response.Close();
+        }
+    });
+    int Hits(string p) { lock (hits) return hits.Count(x => x == p); }
+    var dir = Path.Combine(data, "dl"); Directory.CreateDirectory(dir);
+    string U(string p) => $"http://127.0.0.1:{dport}{p}";
+    var good = Convert.ToHexString(SHA1.HashData(okBytes)).ToLowerInvariant();
+
+    var f1 = Path.Combine(dir, "ok.bin");
+    await Http.Download(U("/ok"), f1, good, 11);
+    Check(File.ReadAllText(f1) == "hello world", "файл с верным хешем и размером скачан");
+    Check(!Directory.GetFiles(dir, "*.part").Any(), "временных .part-файлов не осталось");
+
+    var f2 = Path.Combine(dir, "bad.bin");
+    var e2 = await Thrown<IOException>(() => Http.Download(U("/ok"), f2, new string('0', 40), 0));
+    Check(e2 != null && !File.Exists(f2), "неверный хеш: файл не создан, загрузка завершилась ошибкой");
+    Check(Hits("/ok") >= 4, "неверный хеш повторяется три раза", "запросов: " + Hits("/ok"));
+    Check(!Directory.GetFiles(dir, "*.part").Any(), "после ошибки хеша .part-файлов нет");
+
+    int before = Hits("/big");
+    var f3 = Path.Combine(dir, "big.bin");
+    var e3 = await Thrown<DownloadTooLargeException>(() => Http.Download(U("/big"), f3, null, 100));
+    Check(e3 != null && !File.Exists(f3), "ответ больше заявленного размера отвергается");
+    Check(Hits("/big") - before == 1, "слишком большой ответ не повторяется", "запросов: " + (Hits("/big") - before));
+
+    var f4 = Path.Combine(dir, "size.bin");
+    var e4 = await Thrown<IOException>(() => Http.Download(U("/ok"), f4, null, 50));
+    Check(e4 != null && !File.Exists(f4), "размер меньше заявленного отвергается");
+
+    var f5 = Path.Combine(dir, "exist.bin");
+    File.WriteAllText(f5, "HELLO WORLD"); // тот же размер, другое содержимое
+    await Http.Download(U("/ok"), f5, good, 11);
+    Check(File.ReadAllText(f5) == "hello world", "файл с совпавшим размером, но чужим содержимым скачивается заново");
+    File.WriteAllText(f5, "HELLO WORLD");
+    int h = Hits("/ok");
+    await Http.Download(U("/ok"), f5, good, 11, "SHA1", default, trustSize: true);
+    Check(File.ReadAllText(f5) == "HELLO WORLD" && Hits("/ok") == h, "с trustSize совпавший размер принимается без пересчёта хеша");
+    h = Hits("/ok");
+    File.WriteAllText(f5, "hello world");
+    await Http.Download(U("/ok"), f5, good, 11);
+    Check(Hits("/ok") == h, "корректный существующий файл не скачивается повторно");
+
+    var f6 = Path.Combine(dir, "nohash.bin");
+    File.WriteAllText(f6, "anything");
+    h = Hits("/ok");
+    await Http.Download(U("/ok"), f6);
+    Check(Hits("/ok") == h, "без хеша и размера существующий файл остаётся");
+
+    dl.Stop();
+}
+
+Title("JsonStore: права на файл с секретами");
+if (OperatingSystem.IsWindows()) Console.WriteLine("  (пропущено: только для Linux и macOS)");
+else
+{
+    var pf = Path.Combine(data, "priv", "secret.json");
+    JsonStore.Save(pf, new Settings(), restrictAccess: true);
+    var mode = File.GetUnixFileMode(pf);
+    Check(mode == (UnixFileMode.UserRead | UnixFileMode.UserWrite), "restrictAccess даёт права 0600", mode.ToString());
+    JsonStore.Save(pf, new Settings(), restrictAccess: true);
+    Check(File.GetUnixFileMode(pf) == (UnixFileMode.UserRead | UnixFileMode.UserWrite) && !File.Exists(pf + ".tmp"), "перезапись сохраняет 0600 и не оставляет .tmp");
+    var pf2 = Path.Combine(data, "priv", "plain.json");
+    JsonStore.Save(pf2, new Settings());
+    Check((File.GetUnixFileMode(pf2) & UnixFileMode.UserRead) != 0 && File.Exists(pf2), "обычное сохранение работает как раньше");
+    var acc = Path.Combine(data, "priv", "accounts.json");
+    JsonStore.Save(acc, new Settings());
+    Check((File.GetUnixFileMode(acc) & (UnixFileMode.GroupRead | UnixFileMode.OtherRead)) != 0, "права больше не зависят от имени файла");
+}
+
+Title("SecretStore: связка ключей (secret-tool) и запасной вариант");
+if (!OperatingSystem.IsLinux()) Console.WriteLine("  (пропущено: только для Linux)");
+else
+{
+    var keyDir = Path.Combine(data, "keyring"); Directory.CreateDirectory(keyDir);
+    var tool = Path.Combine(data, "fake-secret-tool.sh");
+    File.WriteAllText(tool, "#!/usr/bin/env bash\n" +
+        "cmd=$1; shift\n[[ $cmd == store ]] && shift\n" +
+        "id=\"\"; while [[ $# -gt 0 ]]; do [[ $1 == account ]] && id=$2; shift; done\n" +
+        $"f=\"{keyDir}/$id\"\n" +
+        "case $cmd in store) cat > \"$f\";; lookup) [[ -f $f ]] && cat \"$f\" || exit 1;; clear) rm -f \"$f\";; esac\n");
+    File.SetUnixFileMode(tool, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+
+    SecretStore.SecretToolPath = tool; SecretStore.ResetState();
+    var mark = SecretStore.Protect("acc-1", "refresh.token!123");
+    Check(mark == "keyring:v1" && !mark.Contains("refresh"), "токен уходит в связку ключей, в файле остаётся только метка");
+    Check(File.ReadAllText(Path.Combine(keyDir, "acc-1")) == "refresh.token!123", "в связку ключей записан ровно токен, без перевода строки");
+    Check(SecretStore.Unprotect("acc-1", mark) == "refresh.token!123", "токен читается обратно");
+    Check(SecretStore.Unprotect("acc-2", Convert.ToBase64String(Encoding.UTF8.GetBytes("old-token"))) == "old-token", "старая запись в Base64 по-прежнему читается (миграция)");
+    var lost = await Thrown<AuthException>(() => { SecretStore.Unprotect("acc-9", "keyring:v1"); return Task.CompletedTask; });
+    Check(lost != null, "метка есть, а токена в связке нет: понятная ошибка «войдите заново»");
+    SecretStore.Remove("acc-1");
+    Check(!File.Exists(Path.Combine(keyDir, "acc-1")), "удаление аккаунта чистит связку ключей");
+    var weird = SecretStore.Protect("../evil id", "t");
+    Check(weird != "keyring:v1" && Directory.GetFiles(keyDir).Length == 0, "подозрительный идентификатор в связку не передаётся");
+
+    SecretStore.SecretToolPath = Path.Combine(data, "no-such-tool"); SecretStore.ResetState();
+    var fb = SecretStore.Protect("acc-3", "plain-token");
+    Check(fb != "keyring:v1" && SecretStore.Unprotect("acc-3", fb) == "plain-token", "без secret-tool токен хранится в файле и читается обратно");
+    SecretStore.SecretToolPath = "secret-tool"; SecretStore.ResetState();
 }
 
 listener.Stop();

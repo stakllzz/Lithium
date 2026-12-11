@@ -103,7 +103,7 @@ You don't need `sudo`: everything is installed for your user only.
 | What | Where |
 |---|---|
 | Program | `~/.local/opt/LithiumLauncher` |
-| Terminal command | `~/.local/bin/lithium-launcher` |
+| Start command (terminal and menu shortcut) | `~/.local/bin/lithium-launcher` |
 | Menu shortcut and icon | `~/.local/share/applications`, `~/.local/share/icons` |
 
 ### 4. Run
@@ -119,6 +119,12 @@ If the command isn't found, `~/.local/bin` isn't in your `PATH`. Either use the 
 ```bash
 ~/.local/opt/LithiumLauncher/LithiumLauncher
 ```
+
+### If you move or delete the program folder
+
+`~/.local/bin/lithium-launcher` is a small script that sits outside the program folder. If the program file is no longer where the installer put it, starting the launcher (from the menu or the terminal) shows an error window with the missing path, or prints it in the terminal, and exits with code 127. Your accounts and instances are not touched.
+
+If you moved the launcher, run `./install.sh` from its new folder and the path will be updated. If you deleted it on purpose, run `./uninstall.sh` (or delete `~/.local/bin/lithium-launcher` and the menu shortcut yourself).
 
 ### Missing libraries
 

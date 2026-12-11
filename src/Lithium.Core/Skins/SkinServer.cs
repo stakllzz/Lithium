@@ -90,7 +90,7 @@ public sealed class SkinServer : IDisposable
 
     public void Dispose()
     {
-        try { _cts?.Cancel(); _http.Close(); } catch { }
+        try { _cts?.Cancel(); _http.Close(); } catch { /* сервер уже остановлен */ }
     }
 
     // ------------------------------------------------------------------------------------------ запросы
@@ -155,7 +155,7 @@ public sealed class SkinServer : IDisposable
         catch (Exception e)
         {
             Log?.Invoke("Ошибка запроса к серверу скинов: " + e.Message);
-            try { Send(c, 500, null, null); } catch { }
+            try { Send(c, 500, null, null); } catch { /* клиент уже отключился */ }
         }
     }
 

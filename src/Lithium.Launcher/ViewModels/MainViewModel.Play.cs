@@ -37,7 +37,7 @@ public partial class MainViewModel
     {
         LoadForm(value);
         Ctx.Settings.LastInstanceId = value?.Id;
-        try { Ctx.Settings.Save(); } catch { }
+        try { Ctx.Settings.Save(); } catch { /* причина уже записана в журнал в JsonStore.Save */ }
         ResetModBrowse();
         OnPropertyChanged(nameof(DiscordPreview));
         if (Page == "Files") RefreshFiles();
@@ -114,7 +114,7 @@ public partial class MainViewModel
             StopSessionTimer();
 
             int code = -1;
-            try { code = proc.ExitCode; } catch { }
+            try { code = proc.ExitCode; } catch (Exception e) { Log.Warn("Код выхода игры недоступен, остаётся -1: " + e.Message); }
             var seconds = (long)Math.Max(0, (DateTimeOffset.Now - _sessionStart).TotalSeconds);
             inst.PlayTimeSeconds += seconds;
             try { Ctx.Instances.Save(); } catch (Exception e) { Log.Warn("Не удалось сохранить время игры: " + e.Message); }

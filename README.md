@@ -53,12 +53,12 @@ src/Lithium.SkinServer  необязательный общий сервер с�
 3. Создайте релиз на GitHub с тегом `vX.Y.Z` (например, `v1.1.0`) и приложите `LithiumLauncher-win-x64.zip`, `LithiumLauncher-linux-x64.tar.gz` (и `-arm64`, если нужен) вместе с `.sha256`: проверка обновлений берёт архив под систему пользователя по словам `win` и `linux` в имени файла.
 
 ## Проверки
-`dotnet run --project tests/Lithium.Core.Checks` — быстрые проверки ядра без сети (импорт сборок всех форматов, откат при ошибках, защита от zip-slip, Quilt, запросы к каталогам модов).
+`dotnet run --project tests/Lithium.Core.Checks` — быстрые проверки ядра без сети (импорт сборок всех форматов, откат при ошибках, защита от zip-slip, Quilt, запросы к каталогам модов, проверка загрузок и хранение токенов). Те же проверки запускает GitHub Actions (`.github/workflows/ci.yml`) на каждый push и pull request.
 
 ## Сборка
 Нужен .NET 8 SDK.
 - Windows: `build.bat` → `dist\LithiumLauncher-win-x64.zip` (быстрый запуск без сборки: `run.bat`)
-- Linux: `./build.sh` (или `./build.sh linux-arm64`) → `dist/LithiumLauncher-<rid>.tar.gz` и `.sha256`. Скрипт проверяет .NET 8 SDK (в том числе в `~/dotnet`) и кладёт в архив `install.sh` / `uninstall.sh`, ярлык и иконку. Установка для текущего пользователя без sudo: `tar xzf LithiumLauncher-linux-x64.tar.gz && cd LithiumLauncher && ./install.sh` (программа попадёт в `~/.local/opt/LithiumLauncher`, данные в `~/.local/share/LithiumLauncher` не затрагиваются)
+- Linux: `./build.sh` (или `./build.sh linux-arm64`) → `dist/LithiumLauncher-<rid>.tar.gz` и `.sha256`. Скрипт проверяет .NET 8 SDK (в том числе в `~/dotnet`) и кладёт в архив `install.sh` / `uninstall.sh`, ярлык, иконку и `LICENSE`. Установка для текущего пользователя без sudo: `tar xzf LithiumLauncher-linux-x64.tar.gz && cd LithiumLauncher && ./install.sh` (программа попадёт в `~/.local/opt/LithiumLauncher`, данные в `~/.local/share/LithiumLauncher` не затрагиваются). Команда `lithium-launcher` и пункт меню запускают программу через небольшой скрипт в `~/.local/bin`: если файл программы удалили или перенесли, вместо молчаливого отказа появится окно (или сообщение в терминале) с ошибкой и подсказкой, а код выхода будет 127. После переноса запустите `install.sh` из новой папки, и путь обновится
 - Разработка: `run.bat`
 
 ## Настройка для входа через Microsoft (для офлайн-режима не нужна)
@@ -92,7 +92,8 @@ dotnet run --project src/Lithium.SkinServer -- --listen "http://*:8080/" --publi
 
 ## Безопасность и лицензии
 - Пароль Microsoft лаунчер не видит: вход выполняется на странице Microsoft.
-- Хранится только refresh-токен: Windows — DPAPI (CurrentUser), Linux — файл с правами 0600 (без шифрования, libsecret не используется).
+- Хранится только refresh-токен. Windows: DPAPI (CurrentUser). Linux: связка ключей через libsecret (нужна утилита `secret-tool`, пакет `libsecret-tools`), в `accounts.json` остаётся лишь метка. Если связки ключей нет (сервер без D-Bus, утилита не установлена), токен хранится в `accounts.json` без шифрования с правами 0600, а при появлении связки переезжает в неё сам при ближайшем входе в игру. `accounts.json` создаётся сразу с правами 0600.
+- Загрузки: только HTTPS (адрес `http://` заменяется на `https://`), размер ответа ограничен, зависшая загрузка прерывается через минуту простоя, хеш и размер файла проверяются там, где их публикует источник (Mojang, Modrinth, Maven установщиков Forge и NeoForge).
 - Шрифты: [Inter](https://rsms.me/inter/) (пакет Avalonia.Fonts.Inter) для интерфейса и [JetBrains Mono](https://www.jetbrains.com/lp/mono/) для журнала — оба под SIL OFL 1.1; текст лицензии JetBrains Mono лежит в `src/Lithium.Launcher/Assets/Fonts/`.
 - Файлы Minecraft, Java, Forge и т.д. не входят в сборку: всё скачивается при первом запуске с серверов Mojang / Forge / NeoForge / Fabric с проверкой SHA-1.
 

@@ -84,7 +84,8 @@ public sealed class FileSkinDirectory : ISkinDirectory
             File.WriteAllText(_file + ".tmp", JsonSerializer.Serialize(_byName));
             File.Move(_file + ".tmp", _file, true);
             if (oldHash != "" && oldHash != hash && !_byName.Values.Any(r => r.Hash == oldHash))
-                try { File.Delete(Path.Combine(_texDir, oldHash + ".png")); } catch { }
+                try { File.Delete(Path.Combine(_texDir, oldHash + ".png")); }
+                catch (Exception e) { Log.Warn($"Не удалось удалить старую текстуру скина {oldHash}: {e.Message}"); }
         }
         return (200, "OK");
     }

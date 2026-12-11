@@ -35,7 +35,7 @@ fail() {
   echo "${C_RED}  |   BUILD FAILED${C_RST}"
   echo "${C_RED}  +--------------------------------------------------+${C_RST}"
   echo
-  echo "  Copy the error text above and send it for a fix."
+  echo "  See the error above. If it is a bug, please open an issue: https://github.com/stakllzz/Lithium/issues"
   exit 1
 }
 trap fail ERR
@@ -92,6 +92,8 @@ echo
 echo " ${C_CYN}[3/4]${C_RST} Adding installer, desktop entry and icon..."
 cp packaging/install.sh packaging/uninstall.sh packaging/lithium-launcher.desktop "$OUT/"
 cp src/Lithium.Launcher/Assets/lithium.png "$OUT/lithium-launcher.png"
+if [[ -f LICENSE ]]; then cp LICENSE "$OUT/LICENSE"
+else echo "       ${C_YLW}WARNING${C_RST}  LICENSE not found, the archive will be built without it"; fi
 chmod +x "$OUT/LithiumLauncher" "$OUT/install.sh" "$OUT/uninstall.sh"
 echo "       ${C_GRN}OK${C_RST}"
 echo

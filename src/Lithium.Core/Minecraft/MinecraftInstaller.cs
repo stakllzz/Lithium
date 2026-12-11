@@ -122,7 +122,7 @@ public class MinecraftInstaller(VersionService versions)
         {
             var h = node!["hash"]!.GetValue<string>();
             jobs.Add(new DownloadJob($"https://resources.download.minecraft.net/{h[..2]}/{h}",
-                Path.Combine(AppPaths.Assets, "objects", h[..2], h), h, node["size"]!.GetValue<long>()));
+                Path.Combine(AppPaths.Assets, "objects", h[..2], h), h, node["size"]!.GetValue<long>(), TrustSize: true));
         }
         await Downloader.RunAll(jobs.DistinctBy(j => j.Path).ToList(), "Загрузка ресурсов", pr, ct, 16);
         if (virt)

@@ -6,7 +6,7 @@ public class Account
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public string Provider { get; set; } = "microsoft";
-    public string RefreshToken { get; set; } = "";     // защищён DPAPI (Windows) / права 0600 (Linux)
+    public string RefreshToken { get; set; } = "";     // DPAPI (Windows) / связка ключей libsecret (Linux), запасной вариант: права 0600; см. SecretStore
     [JsonIgnore] public bool IsOffline => Provider == "offline";
     [JsonIgnore] public string Initial => string.IsNullOrEmpty(Name) ? "?" : Name[..1].ToUpperInvariant();
     [JsonIgnore] public string Badge => IsOffline ? "Офлайн" : "Microsoft";
@@ -21,22 +21,6 @@ public class AccountStore
     public string? SelectedId { get; set; }
 }
 
-static class Secret
-{
-    public static string Protect(string s)
-    {
-        var b = Encoding.UTF8.GetBytes(s);
-        if (OperatingSystem.IsWindows()) b = ProtectedData.Protect(b, null, DataProtectionScope.CurrentUser);
-        return Convert.ToBase64String(b);
-    }
-    public static string Unprotect(string s)
-    {
-        var b = Convert.FromBase64String(s);
-        if (OperatingSystem.IsWindows()) b = ProtectedData.Unprotect(b, null, DataProtectionScope.CurrentUser);
-        return Encoding.UTF8.GetString(b);
-    }
-}
-
 public class AccountService(Settings settings)
 {
     public AccountStore Store { get; } = JsonStore.Load<AccountStore>(AppPaths.AccountsFile);
@@ -44,7 +28,7 @@ public class AccountService(Settings settings)
     public string ClientId => !string.IsNullOrWhiteSpace(settings.MsClientId) ? settings.MsClientId.Trim()
         : Environment.GetEnvironmentVariable("LITHIUM_MS_CLIENT_ID") ?? "";
 
-    public void Save() => JsonStore.Save(AppPaths.AccountsFile, Store);
+    public void Save() => JsonStore.Save(AppPaths.AccountsFile, Store, restrictAccess: true);
 
     public Task<DeviceCode> BeginLogin(CancellationToken ct) => MicrosoftAuth.Begin(ClientId, ct);
 
@@ -55,7 +39,7 @@ public class AccountService(Settings settings)
         var acc = Store.Accounts.FirstOrDefault(a => a.Id == s.Uuid);
         if (acc == null) { acc = new Account { Id = s.Uuid }; Store.Accounts.Add(acc); }
         acc.Name = s.Name;
-        acc.RefreshToken = Secret.Protect(tok.Refresh);
+        acc.RefreshToken = SecretStore.Protect(acc.Id, tok.Refresh);
         Store.SelectedId = acc.Id;
         Save();
         Log.Info($"Выполнен вход: {acc.Name}");
@@ -86,8 +70,8 @@ public class AccountService(Settings settings)
     {
         if (a.IsOffline) return new GameSession(a.Name, a.Id, "0", "legacy");
         if (ClientId == "") throw new AuthException("Не задан Azure Client ID (Настройки).");
-        var tok = await MicrosoftAuth.Refresh(ClientId, Secret.Unprotect(a.RefreshToken), ct);
-        a.RefreshToken = Secret.Protect(tok.Refresh);
+        var tok = await MicrosoftAuth.Refresh(ClientId, SecretStore.Unprotect(a.Id, a.RefreshToken), ct);
+        a.RefreshToken = SecretStore.Protect(a.Id, tok.Refresh);
         Save();
         var s = await MicrosoftAuth.LoginMinecraft(tok.Access, ct);
         a.Name = s.Name;
@@ -97,6 +81,7 @@ public class AccountService(Settings settings)
     public void Remove(Account a)
     {
         Store.Accounts.Remove(a);
+        if (!a.IsOffline) SecretStore.Remove(a.Id);
         if (Store.SelectedId == a.Id) Store.SelectedId = Store.Accounts.FirstOrDefault()?.Id;
         Save();
     }

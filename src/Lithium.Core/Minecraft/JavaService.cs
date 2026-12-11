@@ -55,7 +55,7 @@ public class JavaService
             else if (type == "file")
             {
                 var raw = node["downloads"]!["raw"]!;
-                jobs.Add(new DownloadJob(raw["url"]!.GetValue<string>(), target, raw["sha1"]!.GetValue<string>(), raw["size"]!.GetValue<long>()));
+                jobs.Add(new DownloadJob(raw["url"]!.GetValue<string>(), target, raw["sha1"]!.GetValue<string>(), raw["size"]!.GetValue<long>(), TrustSize: true));
                 if (node["executable"]?.GetValue<bool>() == true) execs.Add(target);
             }
         }
@@ -78,7 +78,7 @@ public class JavaService
         foreach (var d in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
         {
             if (d.Length == 0) continue;
-            try { var p = Path.Combine(d, exe); if (File.Exists(p)) cands.Add(p); } catch { }
+            try { var p = Path.Combine(d, exe); if (File.Exists(p)) cands.Add(p); } catch { /* папка недоступна: это не Java, идём дальше */ }
         }
         var roots = new List<string> { AppPaths.Runtime };
         if (OperatingSystem.IsWindows())

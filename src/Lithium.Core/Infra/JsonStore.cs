@@ -19,16 +19,36 @@ public static class JsonStore
         return new T();
     }
 
-    public static void Save<T>(string path, T value)
+    static readonly object SaveLock = new();
+
+    /// <summary>
+    /// Атомарно записывает JSON (через временный файл). С <paramref name="restrictAccess"/> на Linux и macOS
+    /// файл создаётся сразу с правами 0600, чтобы секреты ни на миг не были доступны другим пользователям.
+    /// </summary>
+    public static void Save<T>(string path, T value, bool restrictAccess = false)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             var tmp = path + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(value, Opts));
-            File.Move(tmp, path, true);
-            if (!OperatingSystem.IsWindows() && path.EndsWith("accounts.json"))
-                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            var json = JsonSerializer.Serialize(value, Opts);
+            lock (SaveLock)
+            {
+                if (restrictAccess && !OperatingSystem.IsWindows())
+                {
+                    File.Delete(tmp); // права действуют только на новый файл
+                    var opts = new FileStreamOptions
+                    {
+                        Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None,
+                        UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite
+                    };
+                    using (var fs = new FileStream(tmp, opts))
+                    using (var w = new StreamWriter(fs, new UTF8Encoding(false)))
+                        w.Write(json);
+                }
+                else File.WriteAllText(tmp, json);
+                File.Move(tmp, path, true);
+            }
         }
         catch (Exception e) { Log.Error($"Не удалось сохранить {path}", e); throw; }
     }

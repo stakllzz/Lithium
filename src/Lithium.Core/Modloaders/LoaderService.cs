@@ -74,11 +74,29 @@ public class LoaderService
         return id;
     }
 
+    static readonly Regex Sha1Rx = new("^[0-9a-fA-F]{40}$");
+
+    /// <summary>Maven рядом с каждым файлом публикует «файл.sha1». Берём его, чтобы обнаружить битую или оборванную загрузку установщика.</summary>
+    internal static async Task<string?> FetchMavenSha1(string url, CancellationToken ct)
+    {
+        try
+        {
+            var first = (await Http.GetString(url + ".sha1", ct)).Trim().Split(' ', '\t', '\n', '\r')[0];
+            if (Sha1Rx.IsMatch(first)) return first;
+            Log.Warn($"Maven вернул неожиданное содержимое вместо SHA-1 для {url}");
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
+        {
+            Log.Warn($"Не удалось получить SHA-1 установщика ({e.Message}), проверка хеша пропущена");
+        }
+        return null;
+    }
+
     /// <summary>Запускает официальный установщик Forge/NeoForge в режиме --installClient.</summary>
     static async Task<string> RunInstaller(string url, string name, string javaExe, CancellationToken ct)
     {
         var jar = Path.Combine(AppPaths.Cache, name + "-installer.jar");
-        await Http.Download(url, jar, null, 0, "SHA1", ct);
+        await Http.Download(url, jar, await FetchMavenSha1(url, ct), 0, "SHA1", ct);
         var profiles = Path.Combine(AppPaths.Root, "launcher_profiles.json");
         if (!File.Exists(profiles)) await File.WriteAllTextAsync(profiles, "{\"profiles\":{},\"version\":3}", ct);
 
