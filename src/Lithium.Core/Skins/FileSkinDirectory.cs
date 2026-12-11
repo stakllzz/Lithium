@@ -85,7 +85,7 @@ public sealed class FileSkinDirectory : ISkinDirectory
             File.Move(_file + ".tmp", _file, true);
             if (oldHash != "" && oldHash != hash && !_byName.Values.Any(r => r.Hash == oldHash))
                 try { File.Delete(Path.Combine(_texDir, oldHash + ".png")); }
-                catch (Exception e) { Log.Warn($"Не удалось удалить старую текстуру скина {oldHash}: {e.Message}"); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* старая текстура не критична, останется лишним файлом; Log тут недоступен: файл собирает и сервер скинов */ }
         }
         return (200, "OK");
     }
