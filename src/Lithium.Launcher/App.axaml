@@ -1,0 +1,762 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Lithium.Launcher.App"
+             RequestedThemeVariant="Dark">
+
+  <!-- Система оформления Lithium.
+       Принципы: чёрный и белый, без оттенков (акцент по умолчанию белый, пользователь может сменить),
+       поверхности отличаются ступенями серого, а не цветом, тонкие линии вместо теней,
+       сетка отступов 4/8/12/16/24/32, радиусы 6 · 8 · 10 · 12,
+       движение — только по делу (смена страницы, состояния, выбор), без декоративных эффектов.
+       Единственные цветные элементы по умолчанию — статусы: ошибка/опасное действие и «онлайн». -->
+  <Application.Resources>
+    <!-- Шрифт интерфейса: значение подменяется кодом (FontTheme) при выборе в настройках -->
+    <!-- Моноширинный шрифт редактора конфигов -->
+    <FontFamily x:Key="MonoFontFamily">avares://LithiumLauncher/Assets/Fonts/JetBrainsMono#JetBrains Mono, Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
+    <FontFamily x:Key="UiFontFamily">fonts:Inter#Inter, Segoe UI Variable Text, Segoe UI, SF Pro Text, Roboto, Noto Sans, sans-serif</FontFamily>
+    <!-- Фон -->
+    <SolidColorBrush x:Key="WindowBrush" Color="#000000"/>
+    <SolidColorBrush x:Key="SidebarBrush" Color="#000000"/>
+
+    <!-- Поверхности и линии -->
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#0A0A0A"/>
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#111111"/>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#1A1A1A"/>
+    <SolidColorBrush x:Key="InputBrush" Color="#050505"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#1F1F1F"/>
+    <SolidColorBrush x:Key="LineStrongBrush" Color="#383838"/>
+
+    <!-- Текст -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B8B8B8"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#808080"/>
+    <SolidColorBrush x:Key="TextFaintBrush" Color="#5C5C5C"/>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#000000"/>
+
+    <!-- Смысловые цвета -->
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF6B74"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#5CE0A8"/>
+
+    <!-- Запасная заливка «героя» (при запуске заменяется кодом) -->
+    <SolidColorBrush x:Key="HeroGradient" Color="#0A0A0A"/>
+
+    <!-- Поля ввода и списки (ресурсы Fluent) -->
+    <SolidColorBrush x:Key="TextControlBackground" Color="#050505"/>
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#0A0A0A"/>
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#0A0A0A"/>
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#2A2A2A"/>
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#4A4A4A"/>
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#050505"/>
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#0A0A0A"/>
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#0A0A0A"/>
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#2A2A2A"/>
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#4A4A4A"/>
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#0A0A0A"/>
+    <!-- Текст на залитых элементах (флажки, переключатели): чёрный на белом акценте -->
+    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#000000"/>
+
+    <!-- Векторные иконки 24×24 (Material Design Icons, Apache 2.0) -->
+    <StreamGeometry x:Key="IconPlay">M8 5v14l11-7z</StreamGeometry>
+    <StreamGeometry x:Key="IconServer">M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zM7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z</StreamGeometry>
+    <StreamGeometry x:Key="IconVersions">M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z</StreamGeometry>
+    <StreamGeometry x:Key="IconFolder">M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z</StreamGeometry>
+    <StreamGeometry x:Key="IconMods">M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z</StreamGeometry>
+    <StreamGeometry x:Key="IconPacks">M13 13v8h8v-8h-8zM3 21h8v-8H3v8zM3 3v8h8V3H3zm13.66-1.31L11 7.34 16.66 13l5.66-5.66-5.66-5.65z</StreamGeometry>
+    <StreamGeometry x:Key="IconContent">M12 2 6.5 11h11L12 2zm0 3.84L13.93 9h-3.87L12 5.84zM17.5 13c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5zm0 7c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5zM3 21.5h8v-8H3v8zm2-6h4v4H5v-4z</StreamGeometry>
+    <StreamGeometry x:Key="IconUser">M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z</StreamGeometry>
+    <StreamGeometry x:Key="IconSkin">M8 2h8v8H8zM5 12h14v10H5z</StreamGeometry>
+    <StreamGeometry x:Key="IconStats">M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z</StreamGeometry>
+    <StreamGeometry x:Key="IconSettings">M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z</StreamGeometry>
+    <StreamGeometry x:Key="IconClose">M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z</StreamGeometry>
+    <StreamGeometry x:Key="IconStop">M6 6h12v12H6z</StreamGeometry>
+    <!-- Значки достижений (только прямые отрезки: разбираются любым парсером путей) -->
+    <StreamGeometry x:Key="IconStar">M12 2.80 L14.47 9.40 L21.51 9.71 L15.99 14.10 L17.88 20.89 L12 17 L6.12 20.89 L8.01 14.10 L2.49 9.71 L9.53 9.40 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconTrophy">M7 3 L17 3 L17 9 L16 12 L13.50 14 L10.50 14 L8 12 L7 9 Z M11 14 L13 14 L13 17.50 L16 17.50 L16 20 L8 20 L8 17.50 L11 17.50 Z M3 5 L7 5 L7 7 L5 7 L5.50 9 L7.60 10.20 L7.10 12 L4.20 10.60 L3 8 Z M21 8 L19.80 10.60 L16.90 12 L16.40 10.20 L18.50 9 L19 7 L17 7 L17 5 L21 5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconClock">M12 2 L14.59 2.34 L17 3.34 L19.07 4.93 L20.66 7 L21.66 9.41 L22 12 L21.66 14.59 L20.66 17 L19.07 19.07 L17 20.66 L14.59 21.66 L12 22 L9.41 21.66 L7 20.66 L4.93 19.07 L3.34 17 L2.34 14.59 L2 12 L2.34 9.41 L3.34 7 L4.93 4.93 L7 3.34 L9.41 2.34 Z M9.93 4.27 L8 5.07 L6.34 6.34 L5.07 8 L4.27 9.93 L4 12 L4.27 14.07 L5.07 16 L6.34 17.66 L8 18.93 L9.93 19.73 L12 20 L14.07 19.73 L16 18.93 L17.66 17.66 L18.93 16 L19.73 14.07 L20 12 L19.73 9.93 L18.93 8 L17.66 6.34 L16 5.07 L14.07 4.27 L12 4 Z M11 6.50 L13 6.50 L13 11.20 L16.60 13.30 L15.60 15 L11 12.30 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSnow">M1.80 11.05 L22.20 11.05 L22.20 12.95 L1.80 12.95 Z M7.72 2.69 L17.92 20.36 L16.28 21.31 L6.08 3.64 Z M17.92 3.64 L7.72 21.31 L6.08 20.36 L16.28 2.69 Z M17.62 9.49 L20.49 13.59 L19.18 14.51 L16.31 10.41 Z M16.31 13.59 L19.18 9.49 L20.49 10.41 L17.62 14.51 Z M16.98 15.61 L14.87 20.15 L13.42 19.47 L15.53 14.94 Z M12.78 16.53 L17.76 16.96 L17.62 18.56 L12.64 18.12 Z M11.36 18.12 L6.38 18.56 L6.24 16.96 L11.22 16.53 Z M8.47 14.94 L10.58 19.47 L9.13 20.15 L7.02 15.61 Z M6.38 14.51 L3.51 10.41 L4.82 9.49 L7.69 13.59 Z M7.69 10.41 L4.82 14.51 L3.51 13.59 L6.38 9.49 Z M7.02 8.39 L9.13 3.85 L10.58 4.53 L8.47 9.06 Z M11.22 7.47 L6.24 7.04 L6.38 5.44 L11.36 5.88 Z M12.64 5.88 L17.62 5.44 L17.76 7.04 L12.78 7.47 Z M15.53 9.06 L13.42 4.53 L14.87 3.85 L16.98 8.39 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconWarning">M12 3 L22.50 21 L1.50 21 Z M11.30 15 L12.70 15 L13 9.50 L11 9.50 Z M11 18.80 L13 18.80 L13 16.60 L11 16.60 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconRefresh">M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z</StreamGeometry>
+
+    <!-- Раздел каталога и установленного для шейдеров и датапаков (PackSectionViewModel) -->
+    <DataTemplate x:Key="PackSectionTemplate">
+      <Grid>
+        <!-- Нет инстанса (или мира, если он нужен) -->
+        <Border Classes="card" VerticalAlignment="Top" Margin="0,10,0,0" Padding="30" IsVisible="{Binding !Usable}">
+          <StackPanel Spacing="10" HorizontalAlignment="Center">
+            <TextBlock Classes="h2" Text="{Binding UnusableTitle}" HorizontalAlignment="Center"/>
+            <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="440" Text="{Binding UnusableText}"/>
+            <Button Classes="primary" HorizontalAlignment="Center" Content="К инстансам" Command="{Binding GoInstancesCommand}"/>
+          </StackPanel>
+        </Border>
+
+        <Grid RowDefinitions="Auto,*" IsVisible="{Binding Usable}">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Classes="tab" Classes.active="{Binding Tab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Browse}"
+                      Content="Каталог" Command="{Binding SetTabCommand}" CommandParameter="Browse"/>
+              <Button Classes="tab" Classes.active="{Binding Tab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Installed}"
+                      Content="{Binding InstalledTabText}" Command="{Binding SetTabCommand}" CommandParameter="Installed"/>
+            </StackPanel>
+            <!-- Мир, в который ставятся датапаки -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" IsVisible="{Binding NeedsWorld}">
+              <TextBlock Classes="muted" VerticalAlignment="Center" Text="Мир"/>
+              <ComboBox Width="240" ItemsSource="{Binding Worlds}" SelectedItem="{Binding SelectedWorld}"/>
+            </StackPanel>
+          </Grid>
+
+          <!-- Каталог -->
+          <Grid Grid.Row="1" Margin="0,14,0,0" RowDefinitions="Auto,*"
+                Classes="tabpage" IsVisible="{Binding Tab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Browse}">
+            <Border Classes="card" Padding="12">
+              <Grid ColumnDefinitions="140,*,200,Auto">
+                <ComboBox HorizontalAlignment="Stretch" Margin="0,0,10,0" ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}"/>
+                <TextBox Grid.Column="1" Margin="0,0,10,0" Watermark="{Binding Labels.Search}" Text="{Binding Query}">
+                  <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/></TextBox.KeyBindings>
+                </TextBox>
+                <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" Margin="0,0,10,0" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="3" Classes="primary" Content="Найти" Command="{Binding SearchCommand}"/>
+              </Grid>
+            </Border>
+            <ScrollViewer Grid.Row="1" Margin="0,12,0,0">
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Classes="muted" Text="{Binding BrowseHint}" TextWrapping="Wrap" Margin="4,4,0,10"/>
+                <ItemsControl ItemsSource="{Binding Results}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Panel Classes="enter">
+                        <Border Classes="card hoverable" Padding="14" Margin="0,0,0,10">
+                          <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Border Classes="tile" Width="58" Height="58" CornerRadius="12" ClipToBounds="True">
+                              <Grid>
+                                <TextBlock Text="{Binding Initial}" FontSize="22"/>
+                                <Image Source="{Binding Icon}" Stretch="UniformToFill" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                              </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,14,0" Spacing="3" VerticalAlignment="Center">
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                                <Border Classes="chip" Padding="7,1"><TextBlock Text="{Binding Source}" FontSize="10"/></Border>
+                              </StackPanel>
+                              <TextBlock Classes="muted" FontSize="12" Text="{Binding Meta}"/>
+                              <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Text="{Binding Description}"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Classes="primary" VerticalAlignment="Center" MinWidth="140" HorizontalContentAlignment="Center"
+                                    Content="{Binding ButtonText}" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}"/>
+                          </Grid>
+                        </Border>
+                      </Panel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button HorizontalAlignment="Center" Margin="0,4,0,16" Content="Показать ещё" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}"/>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+
+          <!-- Установленное -->
+          <Grid Grid.Row="1" Margin="0,14,0,0" RowDefinitions="Auto,*"
+                Classes="tabpage" IsVisible="{Binding Tab, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Installed}">
+            <Border Classes="card" Padding="12">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                <TextBox Margin="0,0,10,0" Watermark="Фильтр по названию…" Text="{Binding InstalledFilter}"/>
+                <Button Grid.Column="1" Margin="0,0,10,0" Content="Проверить обновления" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding !IsBusy}"/>
+                <Button Grid.Column="2" Margin="0,0,10,0" Classes="primary" Content="{Binding UpdateAllText}" Command="{Binding UpdateAllCommand}" IsEnabled="{Binding !IsBusy}"/>
+                <Button Grid.Column="3" Content="{Binding Labels.Folder}" Command="{Binding OpenFolderCommand}"/>
+              </Grid>
+            </Border>
+            <ScrollViewer Grid.Row="1" Margin="0,12,0,0">
+              <StackPanel Margin="0,0,10,0">
+                <TextBlock Classes="muted" Text="{Binding InstalledHint}" TextWrapping="Wrap" Margin="4,4,0,10"/>
+                <ItemsControl ItemsSource="{Binding InstalledItems}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Panel Classes="enter">
+                        <Border Classes="card hoverable" Padding="14" Margin="0,0,0,10" Opacity="{Binding CardOpacity}">
+                          <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Border Classes="tile" Width="50" Height="50" CornerRadius="10"><TextBlock Text="{Binding Initial}" FontSize="20"/></Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,14,0" Spacing="3" VerticalAlignment="Center">
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                                <Border Classes="chip" Padding="7,1"><TextBlock Text="{Binding StatusText}" FontSize="10"/></Border>
+                              </StackPanel>
+                              <TextBlock Classes="muted" FontSize="12" Text="{Binding FileName}" TextTrimming="CharacterEllipsis"/>
+                              <TextBlock Classes="muted" FontSize="11" Text="{Binding SourceText}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                              <Button Classes="primary" Padding="14,8" Content="Обновить" Command="{Binding UpdateCommand}" IsVisible="{Binding HasUpdate}"/>
+                              <Button Padding="14,8" Content="{Binding ToggleText}" Command="{Binding ToggleCommand}"/>
+                              <Button Classes="danger" Padding="14,8" Content="Удалить" Command="{Binding RemoveCommand}"/>
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </Panel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </Grid>
+      </Grid>
+    </DataTemplate>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#FFFFFF" RegionColor="#000000" ErrorText="#FF6B74"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+    </Style>
+
+    <!-- Стандартные контролы задают шрифт сами, поэтому выбранный шрифт назначаем им явно -->
+    <Style Selector="Button, TextBox, ComboBox, ComboBoxItem, CheckBox, RadioButton, ToggleSwitch, ListBoxItem, TabItem, ToolTip, MenuItem, Expander">
+      <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}"/>
+    </Style>
+
+    <!-- ================= Типографика ================= -->
+    <Style Selector="TextBlock.h1"><Setter Property="FontSize" Value="28"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="LetterSpacing" Value="-0.5"/></Style>
+    <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/></Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Margin" Value="0,16,0,6"/>
+    </Style>
+
+    <!-- ================= Поверхности ================= -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="20"/>
+    </Style>
+    <Style Selector="Border.hero">
+      <Setter Property="Background" Value="{DynamicResource HeroGradient}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="32"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Border.chip">
+      <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="8,3"/>
+    </Style>
+    <Style Selector="Border.chip TextBlock">
+      <Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+    </Style>
+
+    <!-- «Ячейка элемента» — фирменный знак: буква на тонированной плитке -->
+    <Style Selector="Border.tile">
+      <Setter Property="Width" Value="42"/><Setter Property="Height" Value="42"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Background" Value="{DynamicResource AccentTint1Brush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentLine2Brush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Transitions">
+        <Transitions><BrushTransition Property="BorderBrush" Duration="0:0:0.2"/></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ListBoxItem:selected Border.tile, ListBoxItem:pointerover Border.tile">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Border.tile TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentSoftBrush}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="17"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- ================= Кнопки ================= -->
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="16,9"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+          <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource LineStrongBrush}"/>
+    </Style>
+    <Style Selector="Button:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BoxShadow" Value="{DynamicResource FocusRing}"/>
+    </Style>
+
+    <!-- Главное действие: сплошной акцент -->
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
+    </Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextFaintBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+    </Style>
+    <Style Selector="Button.big">
+      <Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Width" Value="200"/><Setter Property="Height" Value="56"/>
+      <Setter Property="CornerRadius" Value="12"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Опасные действия — единственный тёплый цвет в интерфейсе -->
+    <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1A0D0E"/><Setter Property="BorderBrush" Value="#5C2830"/><Setter Property="Foreground" Value="#FF8A92"/>
+    </Style>
+
+    <!-- ================= Навигация ================= -->
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+    <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+    </Style>
+    <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentTint1Brush}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+    </Style>
+    <Style Selector="PathIcon.ico"><Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/></Style>
+    <Style Selector="Button.nav.active PathIcon.ico"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Style>
+
+    <!-- Тонкий индикатор активной страницы скользит между пунктами -->
+    <Style Selector="Border.nav-indicator">
+      <Setter Property="Transitions">
+        <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.4" Easing="CubicEaseInOut"/></Transitions>
+      </Setter>
+    </Style>
+
+    <!-- ================= Вкладки ================= -->
+    <Style Selector="Button.tab"><Setter Property="Padding" Value="16,8"/><Setter Property="CornerRadius" Value="8"/></Style>
+    <Style Selector="Button.tab /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+    </Style>
+    <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/><Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+    </Style>
+    <Style Selector="Button.tab.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentTint1Brush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentLineBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+    </Style>
+
+    <!-- ================= Списки ================= -->
+    <Style Selector="ListBox"><Setter Property="Background" Value="Transparent"/></Style>
+    <Style Selector="ListBoxItem"><Setter Property="Padding" Value="12,10"/><Setter Property="Margin" Value="0,2"/></Style>
+    <Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="BorderThickness" Value="2,0,0,0"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="RenderTransform" Value="none"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.28" Easing="CubicEaseOut"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}"/></Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentTint1Brush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentTint2Brush}"/></Style>
+
+    <!-- ================= Поля ================= -->
+    <Style Selector="TextBox"><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="12,9"/></Style>
+    <Style Selector="ComboBox"><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="12,9"/></Style>
+    <Style Selector="ProgressBar">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="Background" Value="{StaticResource LineBrush}"/>
+      <Setter Property="CornerRadius" Value="2"/>
+    </Style>
+    <Style Selector="TextBox /template/ Border#PART_BorderElement">
+      <Setter Property="BoxShadow" Value="0 0 0 0 #00FFFFFF"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BoxShadow" Value="{DynamicResource GlowFocus}"/>
+    </Style>
+
+    <!-- ================= Состояния ================= -->
+    <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource AccentBrush}"/></Style>
+    <Style Selector="Ellipse.dot.running"><Setter Property="Fill" Value="{StaticResource SuccessBrush}"/></Style>
+    <Style Selector="Ellipse.sdot"><Setter Property="Fill" Value="{StaticResource TextFaintBrush}"/></Style>
+    <Style Selector="Ellipse.sdot.online"><Setter Property="Fill" Value="{StaticResource SuccessBrush}"/></Style>
+    <Style Selector="Ellipse.sdot.offline"><Setter Property="Fill" Value="{StaticResource DangerBrush}"/></Style>
+
+    <!-- Выбор шрифта: карточка с примером текста этим шрифтом -->
+    <Style Selector="Button.fontopt">
+      <Setter Property="Padding" Value="14,10"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="Button.fontopt /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/><Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button.fontopt:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}"/><Setter Property="BorderBrush" Value="{StaticResource LineStrongBrush}"/>
+    </Style>
+    <Style Selector="Button.fontopt.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentTint1Brush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+
+    <!-- Выбор цвета акцента -->
+    <Style Selector="Button.swatch"><Setter Property="Padding" Value="3"/><Setter Property="CornerRadius" Value="18"/></Style>
+    <Style Selector="Button.swatch /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.swatch:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Border.swatch-dot">
+      <Setter Property="Width" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="BorderThickness" Value="2"/><Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="RenderTransform" Value="none"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.swatch-dot"><Setter Property="BorderBrush" Value="{StaticResource LineStrongBrush}"/></Style>
+    <Style Selector="Border.swatch-dot.selected">
+      <Setter Property="BorderBrush" Value="{StaticResource TextPrimaryBrush}"/>
+      <Setter Property="BoxShadow" Value="inset 0 0 0 3 #000000"/>
+    </Style>
+    <Style Selector="Button.swatch:pointerover Border.swatch-dot"><Setter Property="RenderTransform" Value="scale(1.12)"/></Style>
+
+    <!-- Интерактивная карточка: только спокойная смена рамки, без подъёма и теней -->
+    <Style Selector="Border.card.hoverable">
+      <Setter Property="RenderTransform" Value="none"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+          <BrushTransition Property="Background" Duration="0:0:0.2"/>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.3" Easing="CubicEaseOut"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.card.hoverable:pointerover">
+      <Setter Property="BorderBrush" Value="{StaticResource LineStrongBrush}"/>
+      <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}"/>
+    </Style>
+
+    <!-- ================= Движение =================
+         Всё анимируемое «само по себе» отключается классом calm (настройка «Анимации интерфейса»). -->
+
+    <Style Selector="Window:not(.calm) Grid.boot">
+      <Style.Animations>
+        <Animation Duration="0:0:0.7" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="6"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.page[IsVisible=True], Window:not(.calm) ScrollViewer.page[IsVisible=True]">
+      <Style.Animations>
+        <Animation Duration="0:0:0.5" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="10"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.tabpage[IsVisible=True]">
+      <Style.Animations>
+        <Animation Duration="0:0:0.4" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.X" Value="8"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.X" Value="0"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Panel.enter">
+      <Style.Animations>
+        <Animation Duration="0:0:0.42" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="6"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) ListBox.log ListBoxItem">
+      <Style.Animations>
+        <Animation Duration="0:0:0.3" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.X" Value="-6"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.X" Value="0"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+
+
+    <!-- ================= Дополнительное движение ================= -->
+
+    <!-- Каскад: карточки страницы въезжают друг за другом -->
+    <Style Selector="Window:not(.calm) Grid.page[IsVisible=True] > Border.card:nth-child(1), Window:not(.calm) Grid.page[IsVisible=True] > Border.hero:nth-child(1)">
+      <Style.Animations><Animation Duration="0:0:0.6" Delay="0:0:0.03" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="12"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.page[IsVisible=True] > Border.card:nth-child(2), Window:not(.calm) Grid.page[IsVisible=True] > Border.hero:nth-child(2)">
+      <Style.Animations><Animation Duration="0:0:0.6" Delay="0:0:0.08" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="12"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.page[IsVisible=True] > Border.card:nth-child(3), Window:not(.calm) Grid.page[IsVisible=True] > Border.hero:nth-child(3)">
+      <Style.Animations><Animation Duration="0:0:0.6" Delay="0:0:0.13" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="12"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.page[IsVisible=True] > Border.card:nth-child(4)">
+      <Style.Animations><Animation Duration="0:0:0.6" Delay="0:0:0.18" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="12"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <!-- Страница настроек: те же карточки внутри прокручиваемой колонки -->
+    <Style Selector="Window:not(.calm) ScrollViewer.page[IsVisible=True] StackPanel > Border.card:nth-child(2)">
+      <Style.Animations><Animation Duration="0:0:0.6" Delay="0:0:0.05" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="12"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) ScrollViewer.page[IsVisible=True] StackPanel > Border.card:nth-child(3)">
+      <Style.Animations><Animation Duration="0:0:0.6" Delay="0:0:0.08" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="12"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) ScrollViewer.page[IsVisible=True] StackPanel > Border.card:nth-child(4)">
+      <Style.Animations><Animation Duration="0:0:0.6" Delay="0:0:0.13" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="12"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+
+    <!-- Кнопки: лёгкое «нажатие» -->
+    <Style Selector="Window:not(.calm) Button">
+      <Setter Property="RenderTransform" Value="none"/>
+      <Setter Property="Transitions">
+        <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut"/></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Window:not(.calm) Button.primary:pointerover, Window:not(.calm) Button.big:pointerover">
+      <Setter Property="RenderTransform" Value="scale(1.015)"/>
+    </Style>
+    <Style Selector="Window:not(.calm) Button:pressed">
+      <Setter Property="RenderTransform" Value="scale(0.98)"/>
+    </Style>
+
+    <!-- Навигация: иконка оживает при наведении -->
+    <Style Selector="Window:not(.calm) PathIcon.ico">
+      <Setter Property="RenderTransform" Value="none"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.28" Easing="CubicEaseOut"/>
+          <BrushTransition Property="Foreground" Duration="0:0:0.2"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Window:not(.calm) Button.nav:pointerover PathIcon.ico">
+      <Setter Property="RenderTransform" Value="scale(1.08)"/>
+    </Style>
+    <Style Selector="Window:not(.calm) Button.nav /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="RenderTransform" Value="none"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+          <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.28" Easing="CubicEaseOut"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Window:not(.calm) Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="RenderTransform" Value="translate(0px, -1px)"/>
+    </Style>
+
+    <!-- Подъём интерактивной карточки и сдвиг пункта списка -->
+    <Style Selector="Window:not(.calm) Border.card.hoverable:pointerover">
+      <Setter Property="RenderTransform" Value="translateY(-1px)"/>
+    </Style>
+    <Style Selector="Window:not(.calm) ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="RenderTransform" Value="translateX(2px)"/>
+    </Style>
+
+    <!-- Диалоги: затемнение выплывает, окно «всплывает» -->
+    <Style Selector="Window:not(.calm) Border.overlay[IsVisible=True]">
+      <Style.Animations><Animation Duration="0:0:0.3" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Border.overlay[IsVisible=True] > Border.dialog">
+      <Style.Animations><Animation Duration="0:0:0.42" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="ScaleTransform.ScaleX" Value="0.97"/><Setter Property="ScaleTransform.ScaleY" Value="0.97"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="ScaleTransform.ScaleX" Value="1"/><Setter Property="ScaleTransform.ScaleY" Value="1"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+
+    <!-- Уведомление о достижении: выезжает справа -->
+    <Style Selector="Window:not(.calm) Border.toast[IsVisible=True]">
+      <Style.Animations><Animation Duration="0:0:0.6" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.X" Value="28"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.X" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+
+    <!-- «Игра запущена»: зелёная точка мягко дышит -->
+    <Style Selector="Window:not(.calm) Ellipse.dot.running, Window:not(.calm) Ellipse.sdot.online">
+      <Style.Animations><Animation Duration="0:0:2.4" IterationCount="INFINITE" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.55"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+
+    <!-- Кнопка «Играть» мягко пульсирует свечением -->
+    <Style Selector="Window:not(.calm) Button.primary.big:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Style.Animations><Animation Duration="0:0:3.2" IterationCount="INFINITE" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%"><Setter Property="BoxShadow" Value="0 0 0 0 #00FFFFFF"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="BoxShadow" Value="0 0 22 0 #26FFFFFF"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+
+
+    <!-- ================= Мастер первого запуска ================= -->
+    <!-- Элементы шага выплывают по очереди, когда шаг становится видимым -->
+    <Style Selector="Window:not(.calm) Grid.tabpage[IsVisible=True] Control.rise.d0">
+      <Style.Animations><Animation Duration="0:0:0.65" Delay="0:0:0.00" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="14"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.tabpage[IsVisible=True] Control.rise.d1">
+      <Style.Animations><Animation Duration="0:0:0.65" Delay="0:0:0.06" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="14"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.tabpage[IsVisible=True] Control.rise.d2">
+      <Style.Animations><Animation Duration="0:0:0.65" Delay="0:0:0.13" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="14"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.tabpage[IsVisible=True] Control.rise.d3">
+      <Style.Animations><Animation Duration="0:0:0.65" Delay="0:0:0.20" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="14"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.tabpage[IsVisible=True] Control.rise.d4">
+      <Style.Animations><Animation Duration="0:0:0.65" Delay="0:0:0.27" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="14"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.tabpage[IsVisible=True] Control.rise.d5">
+      <Style.Animations><Animation Duration="0:0:0.65" Delay="0:0:0.34" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="14"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <!-- Значок «готово»: мягко увеличивается -->
+    <Style Selector="Window:not(.calm) Grid.tabpage[IsVisible=True] Border.pop">
+      <Style.Animations><Animation Duration="0:0:0.7" Delay="0:0:0.05" FillMode="Backward" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="ScaleTransform.ScaleX" Value="0.8"/><Setter Property="ScaleTransform.ScaleY" Value="0.8"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="ScaleTransform.ScaleX" Value="1"/><Setter Property="ScaleTransform.ScaleY" Value="1"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+    <!-- Логотип на приветствии медленно «парит» -->
+    <Style Selector="Window:not(.calm) Grid.tabpage[IsVisible=True] Image.float">
+      <Style.Animations><Animation Duration="0:0:3.6" IterationCount="INFINITE" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%"><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="TranslateTransform.Y" Value="-5"/></KeyFrame>
+      </Animation></Style.Animations>
+    </Style>
+
+    <!-- Индикатор «идёт процесс» -->
+    <Style Selector="Window:not(.calm) Ellipse.dot.busy, Window:not(.calm) Ellipse.sdot.checking">
+      <Style.Animations>
+        <Animation Duration="0:0:0.9" IterationCount="INFINITE" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.25"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+
+    <!-- Атом лития в шапке: 2 электрона на внутренней орбите, 1 — на внешней. Единственная «живая» деталь интерфейса -->
+    <Style Selector="Window:not(.calm) Grid.orbit-in">
+      <Style.Animations>
+        <Animation Duration="0:0:5" IterationCount="INFINITE">
+          <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.calm) Grid.orbit-out">
+      <Style.Animations>
+        <Animation Duration="0:0:14" IterationCount="INFINITE">
+          <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="360"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="0"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </Application.Styles>
+</Application>

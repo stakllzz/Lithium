@@ -1,0 +1,210 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="using:Lithium.Launcher.Controls"
+             x:Class="Lithium.Launcher.SetupView">
+
+  <UserControl.Styles>
+    <!-- Индикатор шагов: тонкие полоски, пройденные — цветом акцента -->
+    <Style Selector="Border.step-bar">
+      <Setter Property="Width" Value="28"/><Setter Property="Height" Value="3"/><Setter Property="CornerRadius" Value="2"/>
+      <Setter Property="Background" Value="{DynamicResource LineStrongBrush}"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.35"/>
+          <DoubleTransition Property="Width" Duration="0:0:0.4" Easing="CubicEaseOut"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.step-bar.on"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/></Style>
+    <Style Selector="Border.step-bar.current"><Setter Property="Width" Value="48"/></Style>
+  </UserControl.Styles>
+
+  <Grid IsVisible="{Binding ShowSetup}" Background="{DynamicResource WindowBrush}" RowDefinitions="Auto,*,Auto">
+
+    <!-- Тот же растровый фон, что и в основном окне -->
+    <ctl:HalftoneBackground Grid.RowSpan="3" IsHitTestVisible="False" IsPatternOn="{Binding BgOn}" IsShimmering="{Binding BgAnimated}"/>
+
+    <!-- Шапка -->
+    <Border x:Name="Header" Background="Transparent" Padding="32,16,150,0">
+      <Grid ColumnDefinitions="*,Auto" Height="32">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Image Source="avares://LithiumLauncher/Assets/lithium-mark.png" Width="22" Height="22" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+          <TextBlock Text="Lithium" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+          <TextBlock Classes="muted" FontSize="12" VerticalAlignment="Center" Text="{Binding SetupStepText}"/>
+          <ItemsControl ItemsSource="{Binding SetupDots}" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate><Border Classes="step-bar" Classes.on="{Binding IsOn}" Classes.current="{Binding IsCurrent}"/></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Шаги -->
+    <Grid Grid.Row="1" Width="640" MinHeight="420" VerticalAlignment="Center">
+
+      <!-- 1. Приветствие и язык -->
+      <Grid Classes="tabpage" IsVisible="{Binding SetupPage, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Welcome}">
+        <StackPanel VerticalAlignment="Center">
+          <Image Classes="float" Source="avares://LithiumLauncher/Assets/lithium-mark.png" Width="84" Height="84" HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+          <TextBlock Classes="h1 rise d1" FontSize="36" Margin="0,28,0,0" TextWrapping="Wrap" Text="Добро пожаловать в Lithium"/>
+          <TextBlock Classes="rise d2" Margin="0,12,0,0" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                     Text="Лаунчер Minecraft: Java Edition. Настройка займёт около минуты, и её можно пропустить: всё меняется потом в разделе «Настройки»."/>
+          <WrapPanel Classes="rise d3" Margin="0,20,0,0">
+            <Border Classes="chip" Margin="0,0,8,8"><TextBlock Text="Моды и сборки"/></Border>
+            <Border Classes="chip" Margin="0,0,8,8"><TextBlock Text="Скины с 3D-просмотром"/></Border>
+            <Border Classes="chip" Margin="0,0,8,8"><TextBlock Text="Резервные копии"/></Border>
+            <Border Classes="chip" Margin="0,0,8,8"><TextBlock Text="Серверы"/></Border>
+          </WrapPanel>
+          <StackPanel Classes="rise d4">
+            <TextBlock Classes="label" Margin="0,18,0,6" Text="Язык интерфейса"/>
+            <ComboBox SelectedIndex="{Binding SLanguage}" Width="240" HorizontalAlignment="Left">
+              <ComboBoxItem Content="Русский"/>
+              <ComboBoxItem Content="English"/>
+            </ComboBox>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+
+      <!-- 2. Профиль -->
+      <Grid Classes="tabpage" RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center"
+            IsVisible="{Binding SetupPage, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Profile}">
+        <StackPanel Spacing="6" Classes="rise d0">
+          <TextBlock Classes="h1" Text="Выберите, как играть"/>
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="Аккаунт можно добавить или сменить позже на странице «Аккаунты»."/>
+        </StackPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,24,0,0">
+          <Border Classes="card hoverable rise d1" Margin="0,0,8,0">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h2" Text="Офлайн-профиль"/>
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="Только ник, без входа. Подключаться можно к серверам в offline-режиме."/>
+              <TextBox Watermark="Введите ник" Text="{Binding OfflineNick}">
+                <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AddOfflineAccountCommand}"/></TextBox.KeyBindings>
+              </TextBox>
+              <Button Classes="primary" HorizontalAlignment="Left" Content="Создать профиль" Command="{Binding AddOfflineAccountCommand}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="card hoverable rise d2" Margin="8,0,0,0">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h2" Text="Аккаунт Microsoft"/>
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="Лицензионный аккаунт: серверы с проверкой лицензии и скин с сайта Minecraft."/>
+              <Button HorizontalAlignment="Left" Content="Войти через Microsoft" Command="{Binding SetupMicrosoftCommand}" IsEnabled="{Binding !LoginActive}"/>
+              <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding SetupMsNote}"
+                         IsVisible="{Binding SetupMsNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              <StackPanel Spacing="8" IsVisible="{Binding LoginActive}">
+                <TextBlock Classes="label" Margin="0" Text="Код для входа"/>
+                <TextBox Text="{Binding DeviceCode}" IsReadOnly="True" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentMidBrush}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="Открыть страницу" Command="{Binding OpenLoginPageCommand}"/>
+                  <Button Content="Отмена" Command="{Binding CancelLoginCommand}"/>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" Margin="0,18,0,0"
+                    IsVisible="{Binding SelectedAccount, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Classes="muted" Text="Выбран профиль: "/>
+          <TextBlock FontWeight="SemiBold" Text="{Binding SelectedAccount.DisplayName}"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- 3. Первый инстанс и память -->
+      <Grid Classes="tabpage" RowDefinitions="Auto,Auto" VerticalAlignment="Center"
+            IsVisible="{Binding SetupPage, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Game}">
+        <StackPanel Spacing="6" Classes="rise d0">
+          <TextBlock Classes="h1" Text="Первый инстанс"/>
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="Инстанс — отдельная папка игры со своей версией и модами. Java загрузится автоматически."/>
+        </StackPanel>
+        <Border Grid.Row="1" Classes="card rise d1" Margin="0,24,0,0">
+          <StackPanel>
+            <CheckBox Content="Создать инстанс сейчас" IsChecked="{Binding SetupCreateInstance}"/>
+            <Grid ColumnDefinitions="*,*" Margin="0,4,0,0" IsEnabled="{Binding SetupCreateInstance}">
+              <StackPanel Margin="0,0,8,0">
+                <TextBlock Classes="label" Text="Версия Minecraft"/>
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding McChoices}" SelectedItem="{Binding FormMc}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                <TextBlock Classes="label" Text="Загрузчик"/>
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding LoaderTypes}" SelectedItem="{Binding FormLoader}"/>
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="label" Text="Память для игры"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <Slider Minimum="1024" Maximum="{Binding RamLimit}" TickFrequency="256" IsSnapToTickEnabled="True" Value="{Binding SMaxRam}"/>
+              <TextBlock Grid.Column="1" Margin="14,0,0,0" MinWidth="72" VerticalAlignment="Center" TextAlignment="Right"
+                         Text="{Binding SMaxRam, StringFormat={}{0:0} МБ}"/>
+            </Grid>
+            <CheckBox Margin="0,12,0,0" Content="Загружать Java автоматически (рекомендуется)" IsChecked="{Binding SAutoJava}"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- 4. Внешний вид -->
+      <Grid Classes="tabpage" RowDefinitions="Auto,Auto" VerticalAlignment="Center"
+            IsVisible="{Binding SetupPage, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Look}">
+        <StackPanel Spacing="6" Classes="rise d0">
+          <TextBlock Classes="h1" Text="Внешний вид"/>
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="Цвет акцента меняется сразу. Остальное — в «Настройки → Интерфейс»."/>
+        </StackPanel>
+        <Border Grid.Row="1" Classes="card rise d1" Margin="0,24,0,0">
+          <StackPanel>
+            <TextBlock Classes="label" Margin="0,0,0,8" Text="Цвет акцента"/>
+            <ItemsControl ItemsSource="{Binding AccentOptions}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Classes="swatch" Margin="0,0,6,0" Command="{Binding ApplyCommand}" ToolTip.Tip="{Binding Name}">
+                    <Border Classes="swatch-dot" Classes.selected="{Binding IsSelected}" Background="{Binding Brush}"/>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,18,0,0">
+              <Button Classes="primary" Content="Играть" IsHitTestVisible="False"/>
+              <Border Classes="chip" VerticalAlignment="Center"><TextBlock Text="Vanilla"/></Border>
+            </StackPanel>
+            <CheckBox Margin="0,18,0,0" Content="Анимации интерфейса" IsChecked="{Binding SAnimations}"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- 5. Итог -->
+      <Grid Classes="tabpage" RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center"
+            IsVisible="{Binding SetupPage, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Done}">
+        <StackPanel Spacing="6">
+          <Border Classes="pop" Width="52" Height="52" CornerRadius="26" HorizontalAlignment="Left" Margin="0,0,0,14"
+                  BorderThickness="1" BorderBrush="{DynamicResource AccentBrush}" Background="{DynamicResource AccentTint1Brush}">
+            <PathIcon Width="24" Height="24" Foreground="{DynamicResource AccentBrush}" Data="M9 16.17 4.83 12 3.41 13.41 9 19 21 7 19.59 5.59z"/>
+          </Border>
+          <TextBlock Classes="h1 rise d1" FontSize="32" Text="Всё готово"/>
+          <TextBlock Classes="muted rise d2" Text="Вот что мы настроили:"/>
+        </StackPanel>
+        <Border Grid.Row="1" Classes="card rise d3" Margin="0,24,0,0">
+          <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Classes="muted" Text="Профиль"/>
+            <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding SetupSummaryAccount}"/>
+            <TextBlock Grid.Row="1" Margin="0,12,0,0" Classes="muted" Text="Инстанс"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding SetupSummaryInstance}"/>
+            <TextBlock Grid.Row="2" Margin="0,12,0,0" Classes="muted" Text="Память"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,12,0,0" Text="{Binding SMaxRam, StringFormat={}{0:0} МБ}"/>
+          </Grid>
+        </Border>
+        <TextBlock Grid.Row="2" Classes="muted rise d4" Margin="0,18,0,0" TextWrapping="Wrap"
+                   Text="Первый запуск игры скачает Minecraft и Java — это займёт несколько минут. Прогресс виден в нижней панели."/>
+      </Grid>
+    </Grid>
+
+    <!-- Навигация -->
+    <Grid Grid.Row="2" Width="640" Margin="0,0,0,36" ColumnDefinitions="Auto,*,Auto,Auto">
+      <Button Content="Назад" Command="{Binding SetupBackCommand}" IsVisible="{Binding SetupCanBack}"/>
+      <TextBlock Grid.Column="1" Margin="16,0" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                 Foreground="{DynamicResource TextMutedBrush}" Text="{Binding Status}"/>
+      <Button Grid.Column="2" Classes="tab" Margin="0,0,8,0" Content="Пропустить" Command="{Binding SetupSkipCommand}" IsVisible="{Binding SetupCanSkip}"/>
+      <Button Grid.Column="3" Classes="primary" Padding="24,11" Content="{Binding SetupNextLabel}" Command="{Binding SetupNextCommand}"/>
+    </Grid>
+  </Grid>
+</UserControl>
